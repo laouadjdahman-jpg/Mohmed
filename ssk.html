@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ا محمد بشير | مقياس المراقبة الطبية الرياضية 2026-2027</title>
+  <!-- خط عربي عصري واضح: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            med: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#0f2942',
+            },
+            health: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            emergency: {
+              50: '#fef2f2',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --content-scale: 1;
+    }
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+    /* أنماط خلفية السبورة */
+    .board-plain {
+      background-color: #f8fafc;
+    }
+    .dark .board-plain {
+      background-color: #0b1220;
+    }
+    .board-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .dark .board-grid {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .board-chalk {
+      background-color: #15352b;
+      background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06), transparent 60%),
+                        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.04), transparent 50%);
+      color: #f1f5f9;
+    }
+    .board-chalk .chalk-card {
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+      color: #f8fafc !important;
+    }
+    .board-chalk .chalk-muted {
+      color: #cbd5e1 !important;
+    }
+    .board-chalk h1, .board-chalk h2, .board-chalk h3, .board-chalk h4 {
+      color: #ffffff !important;
+    }
+    /* تحكم حجم الخط */
+    #contentArea {
+      font-size: calc(1rem * var(--content-scale));
+    }
+    /* أزرار لمس مريحة */
+    .touch-btn {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    /* بطاقات الفلاش كارد ثلاثية الأبعاد */
+    .flashcard-scene {
+      perspective: 1000px;
+    }
+    .flashcard-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+    /* منع التمرير أثناء الرسم على اللمس */
+    .drawing-active {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    /* وميض مؤقت CPR */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .cpr-beat {
+      animation: pulse-ring 0.25s ease-out;
+    }
+    /* إعدادات الطباعة لتقرير الإسعافات الأولية */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableReport, #printableReport * {
+        visibility: visible;
+      }
+      #printableReport {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 16px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    /* شريط تمرير لطيف */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.6); }
+  </style>
+</head>
+<body class="board-plain text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="drawerToggleBtn" class="lg:hidden touch-btn inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-med-50 hover:text-med-600 transition" aria-label="فتح القائمة">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-med-600 to-health-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">السبورة التفاعلية | المراقبة الطبية الرياضية</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">سنة ثانية ملمح أستاذ تعليم متوسط / ثانوي • 2026-2027</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- أدوات التحكم السريعة -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- زر تفعيل طبقة الرسم فوق المحاضرة -->
+        <button id="toggleOverlayBtn" class="touch-btn px-2.5 sm:px-3.5 rounded-xl bg-med-50 dark:bg-med-900/50 text-med-700 dark:text-med-100 border border-med-200 dark:border-med-700 font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 hover:bg-med-100 transition" title="وضع الرسم فوق المحاضرة">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          <span class="hidden sm:inline">رسم للشرح</span>
+        </button>
+
+        <!-- تكبير/تصغير الخط -->
+        <div class="hidden md:flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden">
+          <button id="fontMinusBtn" class="px-2.5 h-10 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700" title="تصغير الخط">A-</button>
+          <button id="fontPlusBtn" class="px-2.5 h-10 text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 border-r border-slate-200 dark:border-slate-700" title="تكبير الخط">A+</button>
+        </div>
+
+        <!-- نمط خلفية السبورة -->
+        <select id="boardThemeSelect" class="hidden sm:block h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-med-500" title="نمط خلفية السبورة">
+          <option value="board-plain">أبيض حديث</option>
+          <option value="board-grid">شبكي مسطّر</option>
+          <option value="board-chalk">سبورة خضراء</option>
+        </select>
+
+        <!-- الوضع الليلي / النهاري -->
+        <button id="darkModeBtn" class="touch-btn rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 inline-flex items-center justify-center transition" title="تبديل الوضع الليلي/النهاري">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شريط أدوات الرسم العائم (يظهر عند تفعيل طبقة الرسم فوق المحاضرة) -->
+  <div id="overlayToolbar" class="hidden fixed top-[72px] left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-2.5 no-print">
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <!-- ألوان القلم -->
+      <div class="flex items-center gap-1.5" id="overlayColors">
+        <button data-color="#1d4ed8" class="color-dot w-8 h-8 rounded-full bg-blue-700 ring-2 ring-offset-2 ring-blue-500" title="أزرق"></button>
+        <button data-color="#dc2626" class="color-dot w-8 h-8 rounded-full bg-red-600" title="أحمر"></button>
+        <button data-color="#059669" class="color-dot w-8 h-8 rounded-full bg-emerald-600" title="أخضر"></button>
+        <button data-color="#eab308" class="color-dot w-8 h-8 rounded-full bg-yellow-500" title="أصفر"></button>
+        <button data-color="#0f172a" class="color-dot w-8 h-8 rounded-full bg-slate-900 border border-slate-400" title="أسود"></button>
+        <button data-color="#ffffff" class="color-dot w-8 h-8 rounded-full bg-white border border-slate-300" title="أبيض"></button>
+      </div>
+      <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
+      <!-- الأدوات -->
+      <button id="ovPenBtn" class="tool-btn px-3 h-9 rounded-xl bg-med-600 text-white text-xs font-bold">قلم</button>
+      <button id="ovHighlightBtn" class="tool-btn px-3 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">تظليل</button>
+      <button id="ovEraserBtn" class="tool-btn px-3 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">ممحاة</button>
+      <input id="ovSizeInput" type="range" min="2" max="24" value="4" class="w-20 accent-med-600" title="سمك الخط" />
+      <button id="ovUndoBtn" class="px-2.5 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">تراجع</button>
+      <button id="ovClearBtn" class="px-2.5 h-9 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">مسح</button>
+      <button id="ovSaveBtn" class="px-2.5 h-9 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">حفظ PNG</button>
+      <button id="ovCloseBtn" class="px-2.5 h-9 rounded-xl bg-slate-800 text-white text-xs font-bold">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- طبقة الرسم الشفافة فوق المحتوى -->
+  <canvas id="overlayCanvas" class="hidden fixed inset-0 z-40 w-full h-full pointer-events-auto drawing-active no-print"></canvas>
+
+  <!-- خلفية معتمة للقائمة الجانبية على الجوال -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden no-print"></div>
+
+  <!-- الهيكل الرئيسي -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto flex relative">
+
+    <!-- الشريط الجانبي للتنقل -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-16 right-0 z-50 lg:z-20 h-full lg:h-[calc(100vh-4rem)] w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 transform translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col no-print">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between lg:hidden">
+        <span class="font-extrabold text-slate-900 dark:text-white">فهرس المحاضرات والأدوات</span>
+        <button id="drawerCloseBtn" class="touch-btn rounded-xl bg-slate-100 dark:bg-slate-800 inline-flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- شريط البحث الفوري -->
+      <div class="p-3.5 border-b border-slate-200 dark:border-slate-800">
+        <div class="relative">
+          <input id="searchInput" type="search" placeholder="ابحث داخل المحاضرات الست..." class="w-full h-11 pr-10 pl-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-med-500" />
+          <svg class="w-5 h-5 text-slate-400 absolute right-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+        </div>
+        <div id="searchResults" class="hidden mt-2 max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 divide-y divide-slate-100 dark:divide-slate-700 shadow-lg"></div>
+      </div>
+
+      <!-- شريط التقدم العام -->
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-300">نسبة إنجاز المقياس</span>
+          <span id="progressPercent" class="text-med-600 dark:text-med-400">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-l from-health-500 to-med-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- قائمة المحاضرات والأقسام -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <div class="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase">المحاضرات الست المتوفرة</div>
+
+        <button data-target="sec-1" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center justify-between gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span class="truncate">1. تعريف المرافقة الطبية الرياضية</span>
+          <span class="done-badge hidden text-xs bg-health-500 text-white px-2 py-0.5 rounded-full">✓</span>
+        </button>
+
+        <button data-target="sec-2" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center justify-between gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span class="truncate">2. محاضرة 3: أهمية المرافقة الطبية</span>
+          <span class="done-badge hidden text-xs bg-health-500 text-white px-2 py-0.5 rounded-full">✓</span>
+        </button>
+
+        <button data-target="sec-3" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center justify-between gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span class="truncate">3. محاضرة 4: التقييم الطبي قبل الرياضة</span>
+          <span class="done-badge hidden text-xs bg-health-500 text-white px-2 py-0.5 rounded-full">✓</span>
+        </button>
+
+        <button data-target="sec-4" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center justify-between gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span class="truncate">4. محاضرة 5: التربية الصحية ودور الأستاذ</span>
+          <span class="done-badge hidden text-xs bg-health-500 text-white px-2 py-0.5 rounded-full">✓</span>
+        </button>
+
+        <button data-target="sec-5" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center justify-between gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span class="truncate">5. محاضرة 8: الإسعافات الأولية</span>
+          <span class="done-badge hidden text-xs bg-health-500 text-white px-2 py-0.5 rounded-full">✓</span>
+        </button>
+
+        <button data-target="sec-6" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center justify-between gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span class="truncate">6. محاضرة 9: طرق الإسعافات الأولية</span>
+          <span class="done-badge hidden text-xs bg-health-500 text-white px-2 py-0.5 rounded-full">✓</span>
+        </button>
+
+        <div class="pt-3 px-2 py-1 text-[11px] font-bold text-slate-400 uppercase">الأدوات والمراجعة</div>
+
+        <button data-target="sec-board" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span>🎨</span>
+          <span>السبورة الحرة المستقلة</span>
+        </button>
+
+        <button data-target="sec-review" class="nav-item w-full touch-btn px-3 py-2.5 rounded-xl text-right flex items-center gap-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span>🧠</span>
+          <span>المراجعة (بطاقات + اختبار 20 سؤال)</span>
+        </button>
+
+        <!-- إعدادات الجوال الإضافية -->
+        <div class="pt-3 px-2 flex sm:hidden items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 mt-3">
+          <span class="text-xs font-bold text-slate-500">خلفية السبورة</span>
+          <select id="boardThemeSelectMobile" class="h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="board-plain">أبيض حديث</option>
+            <option value="board-grid">شبكي مسطّر</option>
+            <option value="board-chalk">سبورة خضراء</option>
+          </select>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- منطقة عرض السبورة الرئيسية -->
+    <main id="contentArea" class="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 pb-24 lg:pb-12 space-y-8">
+
+      <!-- رسالة ترحيب سريعة -->
+      <section class="chalk-card rounded-3xl bg-gradient-to-l from-med-700 via-med-600 to-health-600 text-white p-5 sm:p-7 shadow-lg relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">مقياس المراقبة الطبية الرياضية • 2026-2027</span>
+            <h2 class="text-xl sm:text-3xl font-extrabold leading-tight">سبورة تفاعلية تعليمية شاملة</h2>
+            <p class="text-sm sm:text-base text-blue-50 max-w-2xl">محتوى جميع المحاضرات الست المتوفرة بالتفصيل الكامل مع أدوات رسم حية، مؤقت إيقاع CPR، نموذج تقرير إسعافات أولية قابل للطباعة، بطاقات مراجعة، واختبار تفاعلي من 20 سؤالاً.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button data-jump="sec-board" class="jump-btn touch-btn px-4 rounded-xl bg-white text-med-700 font-bold text-sm hover:bg-blue-50 transition shadow-sm">افتح السبورة الحرة</button>
+            <button data-jump="sec-review" class="jump-btn touch-btn px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-sm transition">ابدأ الاختبار</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= القسم 1: تعريف المرافقة الطبية الرياضية ================= -->
+      <section id="sec-1" class="lecture-section chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5 scroll-mt-20">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold text-med-600 dark:text-med-400">القسم 1 • تتمة المحاضرة السابقة</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">تعريف المرافقة الطبية الرياضية</h2>
+          </div>
+          <button data-complete="sec-1" class="complete-btn touch-btn px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-health-50 hover:text-health-700 transition">تحديد كمكتملة</button>
+        </div>
+
+        <div class="chalk-card p-4 sm:p-5 rounded-2xl bg-med-50 dark:bg-med-900/20 border border-med-200 dark:border-med-800">
+          <h3 class="font-bold text-med-900 dark:text-med-100 mb-2">التعريف الكامل:</h3>
+          <p class="leading-relaxed text-slate-800 dark:text-slate-200 chalk-muted">
+            يمكن تعريف المرافقة الطبية الرياضية بأنها مجموعة من الإجراءات والتدابير المنظمة التي تهدف إلى متابعة الحالة الصحية للممارسة الرياضية، والتأكد من ملاءمة النشاط البدني لحالتهم الصحية، وكشف المؤشرات التي قد تدل على وجود خطر، والوقاية من الإصابات والمضاعفات المرتبطة بممارسة الرياضة.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-3">المخطط الزمني التفاعلي للمراحل الثلاث:</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5" id="timelineSteps">
+            <button type="button" class="timeline-card chalk-card text-right p-4 rounded-2xl border-2 border-med-500 bg-med-50/60 dark:bg-med-900/20 transition hover:shadow-md">
+              <div class="w-9 h-9 rounded-full bg-med-600 text-white font-extrabold flex items-center justify-center mb-2">1</div>
+              <h4 class="font-extrabold text-slate-900 dark:text-white">قبل ممارسة النشاط</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 chalk-muted mt-1">التقييم الصحي الأولي للتأكد من جاهزية الجسم وملاءمة النشاط.</p>
+            </button>
+            <button type="button" class="timeline-card chalk-card text-right p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 transition hover:shadow-md">
+              <div class="w-9 h-9 rounded-full bg-health-600 text-white font-extrabold flex items-center justify-center mb-2">2</div>
+              <h4 class="font-extrabold text-slate-900 dark:text-white">أثناء الممارسة</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 chalk-muted mt-1">متابعة الاستجابة للجهد البدني وكشف أي مؤشرات خطر مبكراً.</p>
+            </button>
+            <button type="button" class="timeline-card chalk-card text-right p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 transition hover:shadow-md">
+              <div class="w-9 h-9 rounded-full bg-amber-500 text-white font-extrabold flex items-center justify-center mb-2">3</div>
+              <h4 class="font-extrabold text-slate-900 dark:text-white">بعد الانتهاء</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 chalk-muted mt-1">ملاحظة الحالة الصحية وإحالة الحالات التي تستدعي ذلك إلى مختصين طبيين.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= القسم 2: المحاضرة الثالثة ================= -->
+      <section id="sec-2" class="lecture-section chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5 scroll-mt-20">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold text-health-600 dark:text-health-400">القسم 2 • المحاضرة الثالثة</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">أهمية المرافقة الطبية الرياضية</h2>
+          </div>
+          <button data-complete="sec-2" class="complete-btn touch-btn px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-health-50 hover:text-health-700 transition">تحديد كمكتملة</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="chalk-card p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-med-100 dark:bg-med-900/60 text-med-700 dark:text-med-200 text-xs font-bold mb-2">المحور الأول</span>
+            <h3 class="font-extrabold text-lg mb-2">التقييم الشامل</h3>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 chalk-muted">
+              تقييم الحالة الصحية والبدنية للرياضي عبر اختبارات وفحوصات خاصة تُحدد حالته من نواحٍ مختلفة (صحية، وظيفية، تشريحية، نفسية) ومقارنتها بما يجب أن يكون عليه وفق متطلبات الأنشطة الرياضية.
+            </p>
+          </div>
+          <div class="chalk-card p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-health-50 dark:bg-health-700/30 text-health-700 dark:text-emerald-200 text-xs font-bold mb-2">المحور الثاني</span>
+            <h3 class="font-extrabold text-lg mb-2">التوجيه والانتقاء</h3>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 chalk-muted">
+              توجيه وإقناع وتحسيس الفرد لإجراء اختبارات سيكولوجية وقائية ووظيفية؛ ومن خلالها يتم توجيه الممارسين إلى الرياضات التي تتناسب مع إمكانياتهم.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold mb-3">الأبعاد الأربعة للتقييم الشامل:</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="chalk-card p-4 rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-900/20 text-center">
+              <div class="text-2xl mb-1">🩺</div>
+              <div class="font-extrabold">البعد الصحي</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">خلو الجسم من الأمراض والموانع الطبية.</p>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-900/20 text-center">
+              <div class="text-2xl mb-1">🫁</div>
+              <div class="font-extrabold">البعد الوظيفي</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">كفاءة القلب والرئتين والأجهزة الحيوية.</p>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-900/20 text-center">
+              <div class="text-2xl mb-1">🦴</div>
+              <div class="font-extrabold">البعد التشريحي</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">بنية العظام والعضلات والمفاصل والقوام.</p>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-900/20 text-center">
+              <div class="text-2xl mb-1">🧠</div>
+              <div class="font-extrabold">البعد النفسي</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">الاستعداد السيكولوجي والدافعية والثبات.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= القسم 3: المحاضرة الرابعة ================= -->
+      <section id="sec-3" class="lecture-section chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-6 scroll-mt-20">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold text-med-600 dark:text-med-400">القسم 3 • المحاضرة الرابعة</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">التقييم الطبي قبل ممارسة الرياضة</h2>
+          </div>
+          <button data-complete="sec-3" class="complete-btn touch-btn px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-health-50 hover:text-health-700 transition">تحديد كمكتملة</button>
+        </div>
+
+        <div class="chalk-card p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+          <p class="leading-relaxed">
+            <strong>مقدمة:</strong> التقييم الطبي قبل ممارسة الرياضة عمل دقيق لمعرفة مدى ملائمة تلك الرياضة للرياضي، والوقاية من متطلبات الرياضة ومنع الإصابة بأمراض أو حالات تؤدي لإصابة الرياضي أو توقفه أو وفاته، ووضع استراتيجيات لمنع الإصابة.
+          </p>
+          <p class="text-xs sm:text-sm text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-800 rounded-xl p-2.5">
+            <strong>تنبيه منهجي:</strong> عبارة «التقليل من الأمراض» التي وردت في الكراس يُقصد بها علمياً «التحقق منها وكشفها» قبل ممارسة الرياضة.
+          </p>
+        </div>
+
+        <!-- الأهداف الستة -->
+        <div>
+          <h3 class="font-bold text-lg mb-3">أهداف التقييم الطبي (6 نقاط):</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="chalk-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex gap-3 items-start"><span class="w-7 h-7 rounded-lg bg-med-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span><p class="text-sm">توعية الرياضيين حول كيفية الحفاظ على سلامتهم وصحتهم.</p></div>
+            <div class="chalk-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex gap-3 items-start"><span class="w-7 h-7 rounded-lg bg-med-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span><p class="text-sm">تحديد المخاطر التي تسبب مشاكل القلب.</p></div>
+            <div class="chalk-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex gap-3 items-start"><span class="w-7 h-7 rounded-lg bg-med-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span><p class="text-sm">فحص وتقييم الرياضيين لمعرفة مشاكل صحية أو حالة العظام والعضلات.</p></div>
+            <div class="chalk-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex gap-3 items-start"><span class="w-7 h-7 rounded-lg bg-med-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span><p class="text-sm">تعزيز صحة وسلامة الرياضيين.</p></div>
+            <div class="chalk-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex gap-3 items-start"><span class="w-7 h-7 rounded-lg bg-med-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span><p class="text-sm">اختيار رياضة مناسبة مبنية على التقييم الطبي.</p></div>
+            <div class="chalk-card p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex gap-3 items-start"><span class="w-7 h-7 rounded-lg bg-med-600 text-white text-xs font-bold flex items-center justify-center shrink-0">6</span><p class="text-sm">تحديد نظام غذائي مناسب للفرد للتقليل من حدوث إصابات رياضية.</p></div>
+          </div>
+        </div>
+
+        <!-- Accordion مراحل الكشف الأولي والأعراض -->
+        <div class="space-y-2.5">
+          <h3 class="font-bold text-lg">مراحل الكشف الأولي والأعراض:</h3>
+
+          <details class="chalk-card group rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden" open>
+            <summary class="touch-btn cursor-pointer px-4 py-3.5 font-bold flex items-center justify-between bg-slate-50 dark:bg-slate-800/70">
+              <span>أ) التاريخ الشخصي</span>
+              <span class="group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <div class="p-4 text-sm space-y-1.5">
+              <ul class="list-disc pr-5 space-y-1">
+                <li>ارتفاع ضغط الدم.</li>
+                <li>ضيق التنفس وتعب شديد أثناء ممارسة الرياضة.</li>
+                <li>ألم وعدم راحة في الصدر أثناء ممارسة الرياضة.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="chalk-card group rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <summary class="touch-btn cursor-pointer px-4 py-3.5 font-bold flex items-center justify-between bg-slate-50 dark:bg-slate-800/70">
+              <span>ب) العلامات الحيوية + اختبار قياس التنفس (Spirometry)</span>
+              <span class="group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <div class="p-4 text-sm leading-relaxed space-y-2">
+              <p>قياس درجة حرارة الجسد، ضغط الدم، نبض القلب، والتشبع بالأكسجين أثناء الراحة أو الجهد.</p>
+              <p><strong>اختبار قياس التنفس (Spirometry):</strong> اختبار شائع لمعرفة مدى عمل الرئتين بشكل جيد عبر قياس كمية الهواء المستنشق والمخرج عن طريق الزفير وسرعة خروجه.</p>
+            </div>
+          </details>
+
+          <details class="chalk-card group rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <summary class="touch-btn cursor-pointer px-4 py-3.5 font-bold flex items-center justify-between bg-slate-50 dark:bg-slate-800/70">
+              <span>ج) الاختبار الروتيني / السريري</span>
+              <span class="group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <div class="p-4 text-sm text-slate-600 dark:text-slate-300 chalk-muted">
+              ذُكر كعنوان في الكراس دون تفاصيل إضافية.
+            </div>
+          </details>
+
+          <details class="chalk-card group rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <summary class="touch-btn cursor-pointer px-4 py-3.5 font-bold flex items-center justify-between bg-slate-50 dark:bg-slate-800/70">
+              <span>د) تقصي أمراض القلب</span>
+              <span class="group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <div class="p-4 text-sm space-y-3 leading-relaxed">
+              <div>
+                <h4 class="font-bold text-med-700 dark:text-med-300 mb-1">1. تصوير الأوعية (نوعان):</h4>
+                <ul class="list-disc pr-5 space-y-1">
+                  <li><strong>تصوير الأوعية الطبقي المحوري للشريان التاجي (CT Angiography):</strong> يعطي صورة ثلاثية الأبعاد لحجرات القلب والشرايين المغذية له.</li>
+                  <li><strong>تصوير الأوعية التاجية أو قسطرة القلب (Coronary Angiography):</strong> يُجرى خلال النوبة القلبية أو بعدها مباشرة أو عن بعد، ويساعد على تحديد العلاج المناسب للمصاب.</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-bold text-med-700 dark:text-med-300 mb-1">2. فحوصات الدم الخاصة بأمراض القلب:</h4>
+                <p>عند تعرض القلب لنوبة قلبية يصاب بالتلف ويطلق مواد في مجرى الدم؛ فحصها يساعد في معرفة درجة التلف الذي لحق بالقلب <span class="text-xs text-slate-500">(توضيح إضافي: مثل مؤشر التروبونين Troponin).</span></p>
+              </div>
+            </div>
+          </details>
+
+          <details class="chalk-card group rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <summary class="touch-btn cursor-pointer px-4 py-3.5 font-bold flex items-center justify-between bg-slate-50 dark:bg-slate-800/70">
+              <span>هـ) التاريخ العائلي</span>
+              <span class="group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <div class="p-4 text-sm">
+              <ul class="list-disc pr-5 space-y-1">
+                <li>وجود أمراض وراثية كالضغط أو السكري.</li>
+                <li>الموت المبكر (أقل من 50 سنة نتيجة مرض قلب).</li>
+                <li>العجز نتيجة أمراض القلب لدى أقارب أقل من 50 سنة.</li>
+              </ul>
+            </div>
+          </details>
+
+          <div class="chalk-card p-3.5 rounded-xl bg-health-50 dark:bg-health-700/20 border border-health-500/30 text-sm">
+            <strong>الخلاصة:</strong> يحصل الرياضي بعد انتهاء المراحل على تقرير مفصل للحالة الصحية ونصائح مهمة لتعزيز الصحة وتفادي المشاكل والمخاطر.
+          </div>
+        </div>
+
+        <!-- شبكة الفحوصات التسعة التفاعلية -->
+        <div>
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <h3 class="font-bold text-lg">الفحوصات الضرورية التسعة للتحقق من حالة الرياضي:</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي بطاقة لعرض الشرح والاسم العلمي</span>
+          </div>
+          <div id="nineTestsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ================= القسم 4: المحاضرة الخامسة ================= -->
+      <section id="sec-4" class="lecture-section chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-6 scroll-mt-20">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold text-health-600 dark:text-health-400">القسم 4 • المحاضرة الخامسة</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">التربية الصحية ودور أستاذ التربية البدنية والرياضية</h2>
+          </div>
+          <button data-complete="sec-4" class="complete-btn touch-btn px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-health-50 hover:text-health-700 transition">تحديد كمكتملة</button>
+        </div>
+
+        <p class="leading-relaxed">
+          تُعد الصحة من أهم المقومات الأساسية في حياة الإنسان والمجتمع؛ فهي لا تعني فقط خلو الجسد من الأمراض، بل تشمل السلامة <strong>البدنية والنفسية والاجتماعية</strong>. وتُعد المدرسة فضاءً لاكتساب المعارف والسلوكيات الصحية. ودور أستاذ التربية البدنية لا يقتصر على تعليم المهارات الحركية أو تنظيم المنافسات، بل يتعدى ذلك للمحافظة على الصحة وتعليم ممارسة النشاط البدني بطريقة سليمة وآمنة والتوعية بمخاطر السلوكيات غير السليمة.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="chalk-card p-4 rounded-2xl bg-med-50 dark:bg-med-900/20 border border-med-200 dark:border-med-800">
+            <h3 class="font-extrabold text-med-800 dark:text-med-200 mb-1">تعريف الرعاية الصحية</h3>
+            <p class="text-sm">مجموعة أنشطة وخدمات للحفاظ على الصحة والوقاية من الأمراض.</p>
+          </div>
+          <div class="chalk-card p-4 rounded-2xl bg-health-50 dark:bg-health-700/20 border border-health-500/30">
+            <h3 class="font-extrabold text-health-700 dark:text-emerald-200 mb-1">تعريف التربية الصحية</h3>
+            <p class="text-sm">تنمية المعرفة والسلوكيات الصحية لدى الفرد.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold mb-2">الأهمية:</h3>
+            <ul class="list-disc pr-5 text-sm space-y-1">
+              <li>تعزيز العادات الصحية وحماية الجسم من الأمراض.</li>
+              <li>تحسين جودة الحياة.</li>
+            </ul>
+            <h3 class="font-bold mt-4 mb-2">الأهداف (5 نقاط):</h3>
+            <ul class="list-disc pr-5 text-sm space-y-1">
+              <li>تعزيز الصحة العامة للفرد والمجتمع.</li>
+              <li>الوقاية من الأمراض والإصابات.</li>
+              <li>تحسين اللياقة البدنية والقوة العضلية والتحمل.</li>
+              <li>تعزيز الوعي بأسلوب الحياة الصحي.</li>
+              <li>تنمية القدرات النفسية والاجتماعية.</li>
+            </ul>
+          </div>
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold mb-2">علاقة التربية البدنية والتربية الصحية بالرعاية الصحية:</h3>
+            <ul class="list-disc pr-5 text-sm space-y-1.5 leading-relaxed">
+              <li>النشاط البدني يحسن اللياقة والقوة والتحمل.</li>
+              <li>يقلل مخاطر الأمراض المزمنة مثل السمنة والسكري.</li>
+              <li>يساهم في الوقاية من الإصابات عند تعلم تقنيات حركية سليمة.</li>
+              <li>التربية البدنية أداة لتحقيق أهداف الرعاية الصحية عبر برامج منظمة ومتدرجة حسب العمر والحالة الصحية للتلاميذ.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- جدول المقارنة -->
+        <div>
+          <h3 class="font-bold text-lg mb-3">مقارنة بين الرعاية الصحية والتربية الصحية:</h3>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-extrabold">
+                <tr>
+                  <th class="p-3.5 border-b border-slate-200 dark:border-slate-700">الرعاية الصحية</th>
+                  <th class="p-3.5 border-b border-slate-200 dark:border-slate-700 border-r">التربية الصحية</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr>
+                  <td class="p-3.5">تهتم بالخدمات والتدابير الصحية</td>
+                  <td class="p-3.5 border-r border-slate-200 dark:border-slate-700">تهتم بالتعليم والتوعية</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5">تهدف للمحافظة على الصحة والوقاية والعلاج</td>
+                  <td class="p-3.5 border-r border-slate-200 dark:border-slate-700">تهدف لتغيير السلوكيات غير الصحية</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5">تعتمد على فحص ومتابعة وتدخل صحي <span class="text-xs text-slate-500">(مثال: فحص التلميذ طبياً قبل الرياضة)</span></td>
+                  <td class="p-3.5 border-r border-slate-200 dark:border-slate-700">تعتمد على تثقيف وتوجيه <span class="text-xs text-slate-500">(مثال: توعية التلميذ بأهمية الإحماء)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- واجبات الأستاذ -->
+        <div>
+          <h3 class="font-bold text-lg mb-3">واجبات ومسؤوليات أستاذ التربية البدنية (5 محاور):</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold text-med-700 dark:text-med-300 mb-1">1. تعزيز الصحة البدنية</h4><p class="text-sm">تنظيم برامج رياضية، تطوير اللياقة والقوة العضلية.</p></div>
+            <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold text-med-700 dark:text-med-300 mb-1">2. الوقاية من الإصابات</h4><p class="text-sm">تعليم تقنيات الحركة، مراقبة البيئة الرياضية، تقديم الإسعافات الأولية.</p></div>
+            <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold text-med-700 dark:text-med-300 mb-1">3. تقويم صحة التلاميذ</h4><p class="text-sm">قياس الوزن والطول، متابعة اللياقة البدنية، تحديد نقاط القوة والضعف.</p></div>
+            <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold text-med-700 dark:text-med-300 mb-1">4. التوعية الصحية والتثقيف الرياضي</h4><p class="text-sm">التغذية السليمة، النوم الكافي، العادات الصحية اليومية.</p></div>
+            <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700 sm:col-span-2 lg:col-span-2"><h4 class="font-extrabold text-med-700 dark:text-med-300 mb-1">5. دعم الصحة النفسية والاجتماعية</h4><p class="text-sm">تقليل التوتر، تعزيز الروح الجماعية، بناء الثقة بالنفس والانضباط.</p></div>
+          </div>
+        </div>
+
+        <div class="chalk-card p-3.5 rounded-xl bg-health-50 dark:bg-health-700/20 border border-health-500/30 text-sm">
+          <strong>الخلاصة:</strong> تتكامل التربية البدنية والتربية الصحية والرعاية الصحية في بناء جيل صحي وقوي وتحقيق رفاهية الإنسان وصحته الشاملة.
+        </div>
+      </section>
+
+      <!-- ================= القسم 5: المحاضرة الثامنة ================= -->
+      <section id="sec-5" class="lecture-section chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-6 scroll-mt-20">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold text-emergency-600 dark:text-red-400">القسم 5 • المحاضرة الثامنة • د. لعزري نصر الدين</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">الإسعافات الأولية</h2>
+          </div>
+          <button data-complete="sec-5" class="complete-btn touch-btn px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-health-50 hover:text-health-700 transition">تحديد كمكتملة</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="chalk-card p-4 rounded-2xl bg-emergency-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+            <h3 class="font-extrabold text-red-700 dark:text-red-300 mb-1">1. تعريف الإسعافات الأولية</h3>
+            <p class="text-sm leading-relaxed">العناية الفورية والمؤقتة التي تُقدم للمصاب في موقع الحادث قبل وصول الخدمات الطبية المتخصصة بهدف إنقاذ الحياة، الحد من تفاقم الإصابة، وتسهيل عملية الشفاء (مثل إيقاف النزيف، تثبيت الكسور، الإنعاش القلبي الرئوي).</p>
+          </div>
+          <div class="chalk-card p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h3 class="font-extrabold mb-1">2. تعريف المسعف</h3>
+            <p class="text-sm leading-relaxed">الشخص الذي وجد نفسه في موضع مسؤولية عن حياة شخص آخر وتوجب عليه استخدام معرفته البسيطة (أنا أو أنت أو أي شخص آخر).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold mb-2">3. شروط تقديم الإسعافات الأولية (5 شروط):</h3>
+            <ul class="space-y-1.5 text-sm">
+              <li><strong>أ) التأكد من سلامة المكان:</strong> خلو الموقع من نار، أسلاك كهربائية، مرور سيارات.</li>
+              <li><strong>ب) تقييم حالة المصاب:</strong> مستوى الوعي، التنفس، النزيف، نبض القلب.</li>
+              <li><strong>ج) طلب المساعدة الطبية المتخصصة فوراً.</strong></li>
+              <li><strong>د) عدم التسبب في مضاعفات:</strong> ضمن حدود المعرفة والتدريب وعدم تحريك المشتبه بإصابته في العمود الفقري دون تثبيت.</li>
+              <li><strong>هـ) الهدوء والثقة بالنفس:</strong> لتطمين المصاب وتجنب الخوف والقلق.</li>
+            </ul>
+          </div>
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold mb-2">4. مبادئ الإسعافات الأولية (7 مبادئ):</h3>
+            <ul class="list-disc pr-5 space-y-1 text-sm">
+              <li>السيطرة التامة على موقع الحدث.</li>
+              <li>اعتبار المصاب ميتاً بمجرد زوال ظواهر الحياة كتوقف التنفس أو النبض <span class="text-xs text-amber-700 dark:text-amber-300">(تنبيه: يجب البدء بالإنعاش الفوري لحين تأكيد الوفاة طبياً)</span>.</li>
+              <li>إبعاد المصاب عن مصدر الخطر.</li>
+              <li>الاهتمام بالتنفس الاصطناعي وإنعاش القلب والنزيف والصدمة.</li>
+              <li>العناية بالمصاب قبل نقله للمستشفى.</li>
+              <li>الاهتمام براحة المصاب.</li>
+              <li>حفظ وتدوين كافة المعلومات عن الحادث والإجراءات التي اتبعت.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 5. أداة DRSABCD التفاعلية -->
+        <div class="chalk-card rounded-2xl border-2 border-med-200 dark:border-med-800 bg-med-50/40 dark:bg-med-900/15 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-lg text-med-800 dark:text-med-200">5. قاعدة DRSABCD التفاعلية المتسلسلة</h3>
+            <span id="drsCounter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-med-600 text-white">خطوة 1 من 7</span>
+          </div>
+          <div id="drsButtons" class="flex flex-wrap gap-2"></div>
+          <div id="drsCard" class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm">
+            <!-- يُملأ عبر JavaScript -->
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="drsPrevBtn" class="touch-btn px-4 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold text-sm hover:opacity-90">← السابق</button>
+            <button id="drsNextBtn" class="touch-btn px-4 rounded-xl bg-med-600 text-white font-bold text-sm hover:bg-med-700">التالي →</button>
+          </div>
+        </div>
+
+        <!-- 6 و 7. صندوق الإسعافات الأولية -->
+        <div class="chalk-card p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+          <h3 class="font-bold text-lg">6 و7. صندوق الإسعافات الأولية ومحتوياته العشرة (قائمة تفقد)</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 chalk-muted"><strong>شروط الحفظ:</strong> منظم، سهل الحمل، محمي من الرطوبة والحرارة، محكم الغلق، مكتوب عليه، في مكان ظاهر، وفحص دوري للصلاحية.</p>
+          <div id="kit8List" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 8. نموذج تقرير الإسعافات الأولية التفاعلي -->
+        <div id="printableReport" class="chalk-card p-4 sm:p-6 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
+            <div>
+              <h3 class="font-extrabold text-lg">8. نموذج تفاعلي لتقرير الإسعافات الأولية</h3>
+              <p class="text-xs text-slate-500">قابل للملء والطباعة المباشرة</p>
+            </div>
+            <button type="button" onclick="window.print()" class="no-print touch-btn px-4 rounded-xl bg-med-600 text-white text-sm font-bold hover:bg-med-700 inline-flex items-center gap-1.5">🖨️ طباعة التقرير</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <label class="space-y-1"><span class="font-bold">التاريخ</span><input type="date" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">الوقت</span><input type="time" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">اسم المسعف / الأستاذ / المدرب</span><input type="text" placeholder="..." class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">اسم المريض المصاب</span><input type="text" placeholder="..." class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">تاريخ الميلاد</span><input type="date" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">العمر</span><input type="number" min="1" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">الجنس</span><select class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"><option>ذكر</option><option>أنثى</option></select></label>
+            <label class="space-y-1"><span class="font-bold">عنوان / عمل المريض</span><input type="text" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1 sm:col-span-2"><span class="font-bold">مكان الحادث</span><input type="text" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1 sm:col-span-2"><span class="font-bold">وقت الحادث</span><input type="time" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold">ملاحظات عن المريض (تسجل كل 10 دقائق على الأقل)</span>
+              <button type="button" id="addObsRowBtn" class="no-print px-3 h-9 rounded-lg bg-health-600 text-white text-xs font-bold">+ إضافة صف (10 دقائق)</button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+              <table class="w-full text-xs text-right min-w-[680px]">
+                <thead class="bg-slate-100 dark:bg-slate-800 font-bold">
+                  <tr>
+                    <th class="p-2">سلّم درجة الوعي (0-6)</th>
+                    <th class="p-2">حالة الاستجابة</th>
+                    <th class="p-2">معدل النبض</th>
+                    <th class="p-2">معدل التنفس</th>
+                    <th class="p-2">الوقت (ساعة/دقيقة)</th>
+                  </tr>
+                </thead>
+                <tbody id="obsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="space-y-1"><span class="font-bold">العلامات والأعراض</span><textarea rows="2" class="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"></textarea></label>
+            <label class="space-y-1"><span class="font-bold">الحساسية</span><textarea rows="2" class="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"></textarea></label>
+            <label class="space-y-1"><span class="font-bold">الأدوية</span><textarea rows="2" class="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"></textarea></label>
+            <label class="space-y-1"><span class="font-bold">التاريخ الطبي</span><textarea rows="2" class="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"></textarea></label>
+            <label class="space-y-1"><span class="font-bold">آخر ما تناوله المريض</span><input type="text" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">الأحداث التي أدت للإصابة</span><input type="text" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">ملاحظات العلاج</span><textarea rows="2" class="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"></textarea></label>
+            <label class="space-y-1"><span class="font-bold">ماذا حصل بعد ذلك؟</span>
+              <select class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <option>ذهب إلى المنزل</option>
+                <option>نُقل إلى المشفى</option>
+                <option>الطبيب العام في سيارة إسعاف</option>
+                <option>عائداً إلى العمل / الدراسة</option>
+              </select>
+            </label>
+            <label class="space-y-1 sm:col-span-2"><span class="font-bold">تفاصيل أخرى</span><input type="text" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">توقيع المسعف</span><input type="text" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+            <label class="space-y-1"><span class="font-bold">تاريخ التوقيع</span><input type="date" class="w-full h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"/></label>
+          </div>
+        </div>
+
+        <!-- 10 و 11 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold mb-2">10. الهدف من الإسعافات الأولية:</h3>
+            <ul class="list-disc pr-5 text-sm space-y-1">
+              <li>إنقاذ الحياة بإذن الله.</li>
+              <li>علاج الصدمة.</li>
+              <li>تخفيف أو إزالة الألم.</li>
+              <li>منع حدوث مضاعفات ومزيد من الإصابة.</li>
+            </ul>
+          </div>
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold mb-2">11. أهمية التدريب على الإسعافات الأولية:</h3>
+            <ul class="list-disc pr-5 text-sm space-y-1">
+              <li>الحفاظ على حياة المصاب وتسهيل عمل الطبيب والإسراع بالشفاء.</li>
+              <li>تأهيل الفرد لتقديم المساعدة لنفسه أثناء الطوارئ.</li>
+              <li>ممارسة حب المساعدة بمعرفة ودراية علمية.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 12. الوظائف الحيوية -->
+        <div>
+          <h3 class="font-bold text-lg mb-3">12. الوظائف الحيوية والإسعافات الأولية:</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="chalk-card p-4 rounded-2xl border border-red-200 dark:border-red-800 bg-red-50/40 dark:bg-red-900/15">
+              <h4 class="font-extrabold mb-1.5">لون الجلد</h4>
+              <ul class="text-sm space-y-1">
+                <li><span class="inline-block w-3 h-3 rounded-full bg-red-600 ml-1"></span><strong>الأحمر:</strong> التوتر الشرياني وجلطات المخ.</li>
+                <li><span class="inline-block w-3 h-3 rounded-full bg-slate-300 ml-1"></span><strong>الشاحب الباهت:</strong> النزيف ونقص الدم والجلطة.</li>
+                <li><span class="inline-block w-3 h-3 rounded-full bg-blue-600 ml-1"></span><strong>الأزرق:</strong> نقص الأكسجين والاختناق.</li>
+              </ul>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <h4 class="font-extrabold mb-1.5">التنفس والنبض والحرارة</h4>
+              <ul class="text-sm space-y-1">
+                <li><strong>التنفس:</strong> وجوده، عدد المرات بالدقيقة (سريع/بطيء)، رائحة الفم.</li>
+                <li><strong>النبض:</strong> عند الرسغ أو الرقبة، عد النبض ومدى انتظامه.</li>
+                <li><strong>الحرارة:</strong> بارد أم ساخن + ملاحظة التعرق.</li>
+              </ul>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-900/15 sm:col-span-2 lg:col-span-1">
+              <h4 class="font-extrabold mb-1.5">فحص فاقد الوعي والفرز</h4>
+              <p class="text-sm leading-relaxed">ملاحظة التنفس والبدء بالتنفس الصناعي عند عدمه؛ فحص أسفل المصاب لعدم وجود دم ووقفه فوراً مع ملاحظة اللون والنبضات؛ فحص حدقتي العين. وعند وجود أكثر من مصاب: تحديد سريع لمن يحتاج العناية أولاً (الفرز).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 13. واجبات الأستاذ + الخاتمة -->
+        <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+          <h3 class="font-bold mb-2">13. واجبات أستاذ التربية الرياضية المسؤول عن الإسعافات الأولية (6 نقاط):</h3>
+          <ol class="list-decimal pr-5 text-sm grid grid-cols-1 md:grid-cols-2 gap-1.5">
+            <li>تقديم النصح والإرشاد للتلاميذ.</li>
+            <li>تقديم المساعدة للتلاميذ عند تعرضهم للإصابة والحوادث.</li>
+            <li>إجراء عمليات الإسعافات الأولية للإصابات الرياضية.</li>
+            <li>صيانة محتويات حقيبة الإسعافات الأولية.</li>
+            <li>الاحتفاظ بالسجلات والإحصائيات والمعلومات الضرورية.</li>
+            <li>تقديم تقرير طبي إلى الطبيب أو الممرضة حول ظروف الإصابة.</li>
+          </ol>
+        </div>
+        <div class="chalk-card p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+          <strong>خاتمة المحاضرة الثامنة:</strong> فهم وتطبيق مبادئ الإسعافات الأولية عنصر محوري في منظومة الصحة والسلامة العامة؛ فكل فرد مدرب يمكن أن يكون حلقة إنقاذ فعالة في سلسلة الحياة.
+        </div>
+      </section>
+
+      <!-- ================= القسم 6: المحاضرة التاسعة ================= -->
+      <section id="sec-6" class="lecture-section chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-6 scroll-mt-20">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold text-emergency-600 dark:text-red-400">القسم 6 • المحاضرة التاسعة • د. لعزري نصر الدين</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">طرق الإسعافات الأولية</h2>
+          </div>
+          <button data-complete="sec-6" class="complete-btn touch-btn px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-health-50 hover:text-health-700 transition">تحديد كمكتملة</button>
+        </div>
+
+        <!-- 1. تصنيف الإصابات -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="chalk-card p-4 rounded-2xl border border-red-200 dark:border-red-800 bg-red-50/30 dark:bg-red-900/15">
+            <h3 class="font-extrabold text-red-700 dark:text-red-300 mb-2">الإصابات الحادة</h3>
+            <ul class="text-sm space-y-1">
+              <li><strong>الالتواءات (Sprains):</strong> إصابات في الأربطة.</li>
+              <li><strong>التمزقات العضلية (Strains):</strong> إصابات في العضلات أو الأوتار.</li>
+              <li><strong>الكسور (Fractures):</strong> كسر في العظم.</li>
+              <li><strong>الخلوع (Dislocations):</strong> خروج المفصل من مكانه الطبيعي.</li>
+            </ul>
+          </div>
+          <div class="chalk-card p-4 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50/30 dark:bg-amber-900/15">
+            <h3 class="font-extrabold text-amber-700 dark:text-amber-300 mb-2">الإصابات المزمنة</h3>
+            <ul class="text-sm space-y-1">
+              <li><strong>إجهاد العضلات المتكرر (Overuse injuries):</strong> نتيجة النشاط المتكرر والمفرط.</li>
+              <li><strong>التهاب الأوتار (Tendinitis):</strong> التهاب بسبب الاستخدام الزائد.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 2. التقييم الأولي وقاعدة RICE -->
+        <div class="space-y-3">
+          <p class="text-sm"><strong>خطوات التقييم الأولي:</strong> تقييم الوعي والاستجابة ← التأكد من التنفس والدورة الدموية ← تحديد مكان الإصابة ← طلب المساعدة الطبية عند الضرورة.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-lg">قاعدة R.I.C.E التفاعلية</h3>
+            <span class="text-[11px] text-slate-500">ملاحظة: وردت في الملف R.L.C.E كخطأ مطبعي، والصحيح R.I.C.E</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="chalk-card p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-center">
+              <div class="text-2xl font-black text-blue-700 dark:text-blue-300">R</div>
+              <div class="font-bold">Rest — الراحة</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">إيقاف النشاط وإراحة العضو المصاب.</p>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl bg-cyan-50 dark:bg-cyan-900/20 border border-cyan-200 dark:border-cyan-800 text-center">
+              <div class="text-2xl font-black text-cyan-700 dark:text-cyan-300">I</div>
+              <div class="font-bold">Ice — الثلج</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">التبريد لتقليل التورم والألم.</p>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-center">
+              <div class="text-2xl font-black text-emerald-700 dark:text-emerald-300">C</div>
+              <div class="font-bold">Compression — الضغط</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">رباط مرن للضغط على المنطقة المصابة.</p>
+            </div>
+            <div class="chalk-card p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-center">
+              <div class="text-2xl font-black text-amber-700 dark:text-amber-300">E</div>
+              <div class="font-bold">Elevation — الرفع</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 chalk-muted mt-1">رفع العضو المصاب لتقليل التورم.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. حالات الطوارئ الشائعة + تبويبات -->
+        <div class="space-y-3">
+          <h3 class="font-bold text-lg">3. دليل حالات الطوارئ الشائعة</h3>
+          <div id="emergencyTabs" class="flex flex-wrap gap-2"></div>
+          <div id="emergencyContent" class="chalk-card p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 text-sm leading-relaxed"></div>
+        </div>
+
+        <!-- مؤقت/مترونوم CPR التفاعلي -->
+        <div class="chalk-card rounded-2xl border-2 border-red-300 dark:border-red-800 bg-red-50/50 dark:bg-red-900/15 p-5 flex flex-col md:flex-row items-center justify-between gap-5">
+          <div class="space-y-1.5 text-center md:text-right">
+            <h3 class="font-extrabold text-lg text-red-700 dark:text-red-300">⏱️ مترونوم الإنعاش القلبي الرئوي (CPR للبالغين)</h3>
+            <p class="text-sm">المعيار: <strong>30 ضغطة صدرية + 2 نفس إنقاذ</strong> بسرعة <strong>100-120 ضغطة/دقيقة</strong> (المؤقت مضبوط على <strong>110 ضغطة/دقيقة</strong>).</p>
+            <p id="cprStatusText" class="text-xs font-bold text-slate-600 dark:text-slate-300">اضغط «تشغيل المؤقت» لبدء الإيقاع البصري والصوتي.</p>
+          </div>
+          <div class="flex items-center gap-4 shrink-0">
+            <div id="cprCircle" class="w-24 h-24 rounded-full bg-red-600 text-white flex flex-col items-center justify-center shadow-lg transition">
+              <span id="cprCount" class="text-3xl font-black leading-none">0</span>
+              <span id="cprPhase" class="text-[11px] font-bold mt-1">ضغطة</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button id="cprToggleBtn" class="touch-btn px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm">تشغيل المؤقت</button>
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input id="cprSoundToggle" type="checkbox" checked class="w-4 h-4 accent-red-600" />
+                <span>صوت الإيقاع</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. إصابات رياضية محددة -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold mb-1.5">التواء المفاصل</h4><p class="text-xs leading-relaxed">إراحة المفصل، تبريد بالثلج 20 دقيقة كل ساعتين، الضغط برباط مرن، الرفع فوق مستوى القلب.</p></div>
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold mb-1.5">التمزق العضلي</h4><p class="text-xs leading-relaxed">عدم استعمال العضلة المصابة، تطبيق الثلج، استخدام ضمادات ضاغطة، التوجه للرعاية الطبية لتحديد درجة التمزق.</p></div>
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold mb-1.5">الكسور</h4><p class="text-xs leading-relaxed">تثبيت العضو المصاب، عدم محاولة إرجاع العظم لوضعه الطبيعي، تغطية الكسر إن كان مفتوحاً، طلب سيارة إسعاف فورية.</p></div>
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700"><h4 class="font-extrabold mb-1.5">الخلع</h4><p class="text-xs leading-relaxed">عدم تحريك المفصل، تثبيت الوضع، عدم محاولة الإرجاع، وضع الثلج لتقليل التورم.</p></div>
+        </div>
+
+        <!-- 5. الرأس والعمود الفقري -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-red-600 text-white shadow-sm">
+            <h4 class="font-extrabold mb-1.5">⚠️ تحذير: إصابات الرأس</h4>
+            <p class="text-sm leading-relaxed">التأكد من وعي المصاب، مراقبة التنفس، منع الحركة الزائدة، طلب المساعدة الطبية فوراً.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-red-700 text-white shadow-sm">
+            <h4 class="font-extrabold mb-1.5">🛑 تحذير شديد: إصابات العمود الفقري</h4>
+            <p class="text-sm leading-relaxed">عدم تحريك المصاب إطلاقاً، تثبيت الرأس والرقبة، انتظار الطاقم الطبي المؤهل.</p>
+          </div>
+        </div>
+
+        <!-- 7. الحرارة والبرودة -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="chalk-card p-4 rounded-2xl border border-orange-200 dark:border-orange-800 bg-orange-50/40 dark:bg-orange-900/15">
+            <h4 class="font-extrabold text-orange-700 dark:text-orange-300 mb-1">الإنهاك الحراري وضربة الشمس</h4>
+            <p class="text-sm">نقل المصاب لمكان بارد، تقديم الماء، تطبيق كمادات باردة.</p>
+          </div>
+          <div class="chalk-card p-4 rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-50/40 dark:bg-sky-900/15">
+            <h4 class="font-extrabold text-sky-700 dark:text-sky-300 mb-1">انخفاض درجة الحرارة (Hypothermia)</h4>
+            <p class="text-sm">نقل لمكان دافئ، إزالة الملابس المبللة، تقديم مشروبات دافئة (إن كان المصاب واعياً).</p>
+          </div>
+        </div>
+
+        <!-- 8. حقيبة الرياضيين -->
+        <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <h3 class="font-bold">8. حقيبة الإسعافات الأولية للرياضيين (7 محتويات أساسية):</h3>
+          <div id="kit9List" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="chalk-card p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+          <strong>9. خاتمة المحاضرة التاسعة:</strong> الإلمام بالإسعافات الأولية ركيزة أساسية في الوقاية وتقليل مضاعفات الإصابات الرياضية؛ كل دقيقة مهمة في حالات الطوارئ.
+        </div>
+      </section>
+
+      <!-- ================= السبورة الحرة المستقلة ================= -->
+      <section id="sec-board" class="chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 scroll-mt-20 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-med-600 dark:text-med-400">مساحة شرح ورسم حرة</span>
+            <h2 class="text-xl font-extrabold">🎨 السبورة الحرة المستقلة</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5" id="freeColors">
+              <button data-color="#1d4ed8" class="fcolor-dot w-7 h-7 rounded-full bg-blue-700 ring-2 ring-offset-2 ring-blue-500"></button>
+              <button data-color="#dc2626" class="fcolor-dot w-7 h-7 rounded-full bg-red-600"></button>
+              <button data-color="#059669" class="fcolor-dot w-7 h-7 rounded-full bg-emerald-600"></button>
+              <button data-color="#eab308" class="fcolor-dot w-7 h-7 rounded-full bg-yellow-500"></button>
+              <button data-color="#0f172a" class="fcolor-dot w-7 h-7 rounded-full bg-slate-900 border border-slate-400"></button>
+              <button data-color="#ffffff" class="fcolor-dot w-7 h-7 rounded-full bg-white border border-slate-300"></button>
+            </div>
+            <button id="fbPenBtn" class="px-3 h-9 rounded-xl bg-med-600 text-white text-xs font-bold">قلم</button>
+            <button id="fbHighlightBtn" class="px-3 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">تظليل</button>
+            <button id="fbEraserBtn" class="px-3 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">ممحاة</button>
+            <input id="fbSizeInput" type="range" min="2" max="24" value="4" class="w-20 accent-med-600" />
+            <button id="fbUndoBtn" class="px-3 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">تراجع</button>
+            <button id="fbClearBtn" class="px-3 h-9 rounded-xl bg-red-50 text-red-600 text-xs font-bold">مسح</button>
+            <button id="fbSaveBtn" class="px-3 h-9 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">حفظ PNG</button>
+          </div>
+        </div>
+        <div class="w-full h-[360px] sm:h-[440px] rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white overflow-hidden relative">
+          <canvas id="freeCanvas" class="w-full h-full block drawing-active"></canvas>
+        </div>
+      </section>
+
+      <!-- ================= قسم المراجعة والاختبار الشامل ================= -->
+      <section id="sec-review" class="chalk-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-8 scroll-mt-20 no-print">
+        <div>
+          <span class="text-xs font-bold text-health-600 dark:text-health-400">المراجعة الذاتية</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold">🧠 البطاقات التعليمية (Flashcards) + الاختبار الشامل (20 سؤال)</h2>
+        </div>
+
+        <!-- البطاقات التعليمية -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-lg">البطاقات التعليمية القابلة للقلب</h3>
+            <select id="fcFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+              <option value="all">جميع المحاضرات</option>
+              <option value="مرافقة">تعريف وأهمية المرافقة (1 و3)</option>
+              <option value="تقييم">التقييم الطبي (4)</option>
+              <option value="تربية">التربية الصحية (5)</option>
+              <option value="إسعاف">الإسعافات الأولية (8 و9)</option>
+            </select>
+          </div>
+
+          <div class="flashcard-scene max-w-xl mx-auto">
+            <div id="flashcardInner" class="flashcard-inner relative w-full min-h-[210px] cursor-pointer">
+              <div class="flashcard-face absolute inset-0 rounded-3xl bg-gradient-to-br from-med-600 to-med-800 text-white p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                <span id="fcCategory" class="text-[11px] font-bold bg-white/20 px-3 py-1 rounded-full mb-3"></span>
+                <p id="fcQuestion" class="text-lg sm:text-xl font-extrabold leading-relaxed"></p>
+                <span class="text-xs text-blue-100 mt-4">اضغط لقلب البطاقة وإظهار الإجابة ↺</span>
+              </div>
+              <div class="flashcard-face flashcard-back absolute inset-0 rounded-3xl bg-gradient-to-br from-health-600 to-emerald-800 text-white p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                <span class="text-[11px] font-bold bg-white/20 px-3 py-1 rounded-full mb-3">الإجابة</span>
+                <p id="fcAnswer" class="text-base sm:text-lg font-bold leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-3">
+            <button id="fcPrevBtn" class="touch-btn px-5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">← السابقة</button>
+            <span id="fcCounter" class="text-xs font-bold text-slate-500">1 / 8</span>
+            <button id="fcNextBtn" class="touch-btn px-5 rounded-xl bg-med-600 text-white font-bold text-sm">التالية →</button>
+          </div>
+        </div>
+
+        <hr class="border-slate-200 dark:border-slate-800" />
+
+        <!-- الاختبار التفاعلي -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-lg">الاختبار التفاعلي الشامل (20 سؤالاً)</h3>
+            <span id="quizScoreBadge" class="px-3 py-1 rounded-full bg-med-50 dark:bg-med-900/40 text-med-700 dark:text-med-200 text-xs font-extrabold">النتيجة: 0 / 20</span>
+          </div>
+          <div id="quizContainer" class="space-y-4"></div>
+          <div class="flex justify-center pt-2">
+            <button id="quizResetBtn" class="touch-btn px-6 rounded-xl bg-slate-800 dark:bg-slate-700 text-white font-bold text-sm hover:opacity-90">إعادة المحاولة</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- تلميح المحاضرتين 6 و 7 -->
+      <footer class="text-center text-xs text-slate-500 dark:text-slate-400 py-4 space-y-1 no-print">
+        <p class="font-semibold">ملاحظة: المحاضرتان السادسة والسابعة لم تكونا ضمن الملفات المرفوعة، وجميع المحاضرات الست المتوفرة (التعريف السابق، 3، 4، 5، 8، 9) مدمجة بالكامل.</p>
+        <p>مقياس المراقبة الطبية الرياضية • سنة ثانية ملمح أستاذ تعليم متوسط / ثانوي • 2026-2027</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- شريط التنقل السفلي للهواتف والأندرويد -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 h-16 no-print">
+    <button id="bnavLectures" class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-med-600 dark:text-med-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <span>المحاضرات</span>
+    </button>
+    <button data-jump="sec-board" class="jump-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+      <span>السبورة</span>
+    </button>
+    <button data-jump="sec-review" class="jump-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>الاختبار</span>
+    </button>
+    <button id="bnavSearch" class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+      <span>البحث</span>
+    </button>
+  </nav>
+
+  <!-- نافذة منبثقة لعرض تفاصيل الفحوصات التسعة -->
+  <div id="testModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="modalCode" class="text-xs font-bold text-med-600 dark:text-med-400"></span>
+          <h3 id="modalTitle" class="text-xl font-extrabold text-slate-900 dark:text-white"></h3>
+        </div>
+        <button id="closeModalBtn" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <p id="modalDesc" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+      <div id="modalExtra" class="text-xs bg-med-50 dark:bg-med-900/30 text-med-800 dark:text-med-200 p-3 rounded-xl hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. إدارة القائمة الجانبية، الوضع الليلي، ونمط السبورة ================= */
+      const sidebar = document.getElementById('sidebar');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const openDrawer = () => { sidebar.classList.remove('translate-x-full'); drawerBackdrop.classList.remove('hidden'); };
+      const closeDrawer = () => { sidebar.classList.add('translate-x-full'); drawerBackdrop.classList.add('hidden'); };
+
+      document.getElementById('drawerToggleBtn').addEventListener('click', openDrawer);
+      document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+      document.getElementById('bnavLectures').addEventListener('click', openDrawer);
+      document.getElementById('bnavSearch').addEventListener('click', () => {
+        openDrawer();
+        setTimeout(() => document.getElementById('searchInput').focus(), 250);
+      });
+
+      // التنقل السلس
+      function jumpTo(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          closeDrawer();
+        }
+      }
+      document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => jumpTo(btn.dataset.target)));
+      document.querySelectorAll('.jump-btn').forEach(btn => btn.addEventListener('click', () => jumpTo(btn.dataset.jump)));
+
+      // الوضع الليلي
+      const htmlEl = document.documentElement;
+      if (localStorage.getItem('med_dark') === '1') htmlEl.classList.add('dark');
+      document.getElementById('darkModeBtn').addEventListener('click', () => {
+        htmlEl.classList.toggle('dark');
+        localStorage.setItem('med_dark', htmlEl.classList.contains('dark') ? '1' : '0');
+      });
+
+      // نمط خلفية السبورة
+      const boardSelect = document.getElementById('boardThemeSelect');
+      const boardSelectMobile = document.getElementById('boardThemeSelectMobile');
+      function applyBoardTheme(cls) {
+        document.body.classList.remove('board-plain', 'board-grid', 'board-chalk');
+        document.body.classList.add(cls);
+        boardSelect.value = cls;
+        boardSelectMobile.value = cls;
+        localStorage.setItem('med_board_theme', cls);
+      }
+      applyBoardTheme(localStorage.getItem('med_board_theme') || 'board-plain');
+      boardSelect.addEventListener('change', e => applyBoardTheme(e.target.value));
+      boardSelectMobile.addEventListener('change', e => applyBoardTheme(e.target.value));
+
+      // تكبير/تصغير الخط
+      let fontScale = parseFloat(localStorage.getItem('med_font_scale') || '1');
+      document.documentElement.style.setProperty('--content-scale', fontScale);
+      document.getElementById('fontPlusBtn').addEventListener('click', () => {
+        fontScale = Math.min(1.25, +(fontScale + 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--content-scale', fontScale);
+        localStorage.setItem('med_font_scale', fontScale);
+      });
+      document.getElementById('fontMinusBtn').addEventListener('click', () => {
+        fontScale = Math.max(0.85, +(fontScale - 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--content-scale', fontScale);
+        localStorage.setItem('med_font_scale', fontScale);
+      });
+
+      /* ================= 2. متابعة التقدم (localStorage) ================= */
+      const sectionsIds = ['sec-1', 'sec-2', 'sec-3', 'sec-4', 'sec-5', 'sec-6'];
+      let completed = JSON.parse(localStorage.getItem('med_completed') || '[]');
+      function renderProgress() {
+        const pct = Math.round((completed.length / sectionsIds.length) * 100);
+        document.getElementById('progressPercent').textContent = pct + '%';
+        document.getElementById('progressBar').style.width = pct + '%';
+        sectionsIds.forEach(id => {
+          const isDone = completed.includes(id);
+          const btn = document.querySelector(`.complete-btn[data-complete="${id}"]`);
+          const badge = document.querySelector(`.nav-item[data-target="${id}"] .done-badge`);
+          if (btn) {
+            btn.textContent = isDone ? '✓ مكتملة' : 'تحديد كمكتملة';
+            btn.className = isDone
+              ? 'complete-btn touch-btn px-4 rounded-xl bg-health-600 text-white text-xs sm:text-sm font-bold transition'
+              : 'complete-btn touch-btn px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-health-50 hover:text-health-700 transition';
+          }
+          if (badge) badge.classList.toggle('hidden', !isDone);
+        });
+      }
+      document.querySelectorAll('.complete-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.complete;
+          completed = completed.includes(id) ? completed.filter(x => x !== id) : [...completed, id];
+          localStorage.setItem('med_completed', JSON.stringify(completed));
+          renderProgress();
+        });
+      });
+      renderProgress();
+
+      /* ================= 3. البحث الفوري داخل المحاضرات ================= */
+      const searchInput = document.getElementById('searchInput');
+      const searchResults = document.getElementById('searchResults');
+      const searchIndex = sectionsIds.map(id => {
+        const el = document.getElementById(id);
+        return {
+          id,
+          title: el.querySelector('h2')?.textContent || id,
+          text: el.innerText.replace(/\s+/g, ' ')
+        };
+      });
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim();
+        if (!q) { searchResults.classList.add('hidden'); searchResults.innerHTML = ''; return; }
+        const matches = searchIndex.filter(item => item.text.includes(q));
+        searchResults.classList.remove('hidden');
+        if (!matches.length) {
+          searchResults.innerHTML = '<div class="p-3 text-xs text-slate-500">لا توجد نتائج مطابقة.</div>';
+          return;
+        }
+        searchResults.innerHTML = matches.map(m => {
+          const idx = m.text.indexOf(q);
+          const snippet = m.text.slice(Math.max(0, idx - 30), idx + 65);
+          return `<button type="button" data-go="${m.id}" class="w-full text-right p-2.5 hover:bg-slate-50 dark:hover:bg-slate-700 block">
+            <div class="text-xs font-extrabold text-med-600 dark:text-med-300">${m.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">...${snippet}...</div>
+          </button>`;
+        }).join('');
+        searchResults.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          jumpTo(b.dataset.go);
+          searchResults.classList.add('hidden');
+        }));
+      });
+
+      /* ================= 4. تفاعل المخطط الزمني (القسم 1) ================= */
+      document.querySelectorAll('.timeline-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.timeline-card').forEach(c => {
+            c.classList.remove('border-2', 'border-med-500', 'bg-med-50/60');
+            c.classList.add('border', 'border-slate-200');
+          });
+          card.classList.remove('border', 'border-slate-200');
+          card.classList.add('border-2', 'border-med-500', 'bg-med-50/60');
+        });
+      });
+
+      /* ================= 5. الفحوصات التسعة التفاعلية (المحاضرة 4) ================= */
+      const nineTests = [
+        { title: '1. فحوصات الدم', code: 'Blood Tests', desc: 'تشمل: صفائح الدم، وظائف الكبد، وظائف الكلى، مخزون الحديد، فيتامين D، الكوليسترول.', extra: '' },
+        { title: '2. مراقبة ضغط الدم', code: '24h ABPM', desc: 'مراقبة قيم ضغط الدم وتغيراته خلال اليوم وأثناء ممارسة الأنشطة الرياضية لمدة 24 ساعة.', extra: '' },
+        { title: '3. تصوير الصدر', code: 'Chest X-Ray', desc: 'يُستخدم للكشف عن مشاكل القلب.', extra: '' },
+        { title: '4. تخطيط صدى القلب', code: 'Echo (الإيكو)', desc: 'بالموجات فوق الصوتية للكشف عن مشاكل صمامات وحجرات القلب وقوة ضخ الدم.', extra: '' },
+        { title: '5. تخطيط كهربائية القلب', code: 'ECG', desc: 'دراسة إشارات القلب الكهربائية للمساعدة على تشخيص النوبات القلبية واضطرابات النظم القلبية.', extra: '' },
+        { title: '6. تخطيط صدى مع إجهاد', code: 'Stress Echo', desc: 'بالموجات فوق الصوتية أثناء ممارسة تمارين رياضية للكشف عن حالة الحجرات والصمامات وقوة ضخ الدم تحت الجهد.', extra: '' },
+        { title: '7. فحص الأسنان', code: 'Dental Exam', desc: 'عنوان ذُكر في الكراس دون تفاصيل إضافية.', extra: 'توضيح علمي مساعد: التهابات الأسنان واللثة ترفع خطر الإصابات العضلية والتهاب صمامات القلب لدى الرياضيين.' },
+        { title: '8. قياس كثافة العظام', code: 'Bone Density (DEXA)', desc: 'عنوان ذُكر في الكراس دون تفاصيل إضافية.', extra: 'توضيح علمي مساعد: مثل فحص DEXA لتفادي هشاشة العظام والكسور الإجهادية.' },
+        { title: '9. تقييم العضلات (تقييم حركة)', code: 'Isokinetic & Motion Capture', desc: 'تقييم عضلات الفخذ وأوتار الركبة باستخدام جهاز تقييم مقاومة حركة متغيرة (Isokinetic)، اختبار قوة عضلات الفخذ ومرونة الورك لمعرفة الاختلالات ونسبة الضعف، واختبارات حركات حيوية عبر نظام الالتقاط الحركي (Motion Capture).', extra: '' }
+      ];
+      const grid = document.getElementById('nineTestsGrid');
+      const modal = document.getElementById('testModal');
+      grid.innerHTML = nineTests.map((t, i) => `
+        <button type="button" data-i="${i}" class="chalk-card text-right p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-med-500 hover:shadow-md transition flex flex-col gap-1">
+          <span class="text-[11px] font-bold text-med-600 dark:text-med-400">${t.code}</span>
+          <span class="font-extrabold text-sm">${t.title}</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">اضغط للتفاصيل ↗</span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+        const t = nineTests[btn.dataset.i];
+        document.getElementById('modalCode').textContent = t.code;
+        document.getElementById('modalTitle').textContent = t.title;
+        document.getElementById('modalDesc').textContent = t.desc;
+        const extraEl = document.getElementById('modalExtra');
+        if (t.extra) { extraEl.textContent = t.extra; extraEl.classList.remove('hidden'); }
+        else extraEl.classList.add('hidden');
+        modal.classList.remove('hidden');
+      }));
+      document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      /* ================= 6. أداة DRSABCD التفاعلية ================= */
+      const drsSteps = [
+        { k: 'D', en: 'Danger', ar: 'التحقق من الخطر', d: 'تأكد من سلامة المكان للمصاب والمسعف والمحيطين قبل الاقتراب.' },
+        { k: 'R', en: 'Response', ar: 'الاستجابة', d: 'تقييم استجابة المصاب بسؤاله: «هل تسمعني؟» والضغط اللطيف على الكتفين.' },
+        { k: 'S', en: 'Send for help', ar: 'طلب المساعدة', d: 'الاتصال الفوري بالإسعاف وتوفير معلومات دقيقة عن الحالة والموقع.' },
+        { k: 'A', en: 'Airway', ar: 'فتح مجرى الهواء', d: 'رفع الذقن وإمالة الرأس بلطف إلى الخلف للتأكد من عدم انسداد مجرى التنفس.' },
+        { k: 'B', en: 'Breathing', ar: 'التنفس', d: 'التحقق من التنفس الطبيعي بملاحظة حركة الصدر أو الشعور بالنفس عند الأنف والفم.' },
+        { k: 'C', en: 'CPR', ar: 'الإنعاش القلبي الرئوي', d: 'إجراء 30 ضغطة صدرية تليها تنفسين اصطناعيين حتى وصول المساعدة أو عودة التنفس.' },
+        { k: 'D', en: 'Defibrillation', ar: 'مزيل الرجفان الآلي (AED)', d: 'استخدام جهاز الصدمات الكهربائية (AED) في أقرب وقت إن توفر واتباع تعليماته الصوتية.' }
+      ];
+      let drsIdx = 0;
+      const drsButtons = document.getElementById('drsButtons');
+      const drsCard = document.getElementById('drsCard');
+      function renderDrs() {
+        document.getElementById('drsCounter').textContent = `خطوة ${drsIdx + 1} من 7`;
+        drsButtons.innerHTML = drsSteps.map((s, i) => `
+          <button type="button" data-i="${i}" class="touch-btn px-3 rounded-xl font-black text-sm transition ${i === drsIdx ? 'bg-med-600 text-white shadow' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'}">${s.k} <span class="hidden sm:inline font-semibold text-xs">${s.en}</span></button>
+        `).join('');
+        const cur = drsSteps[drsIdx];
+        drsCard.innerHTML = `
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-11 h-11 rounded-2xl bg-med-600 text-white font-black text-xl flex items-center justify-center shrink-0">${cur.k}</span>
+            <div>
+              <h4 class="font-extrabold text-lg">${cur.ar}</h4>
+              <span class="text-xs font-bold text-slate-500">${cur.en}</span>
+            </div>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed">${cur.d}</p>`;
+        drsButtons.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { drsIdx = +b.dataset.i; renderDrs(); }));
+      }
+      document.getElementById('drsPrevBtn').addEventListener('click', () => { drsIdx = (drsIdx + 6) % 7; renderDrs(); });
+      document.getElementById('drsNextBtn').addEventListener('click', () => { drsIdx = (drsIdx + 1) % 7; renderDrs(); });
+      renderDrs();
+
+      /* ================= 7. قوائم تفقد الحقائب الطبية ================= */
+      const kit8 = [
+        'المطهرات (الكحول الطبي، محلول اليود، بيروكسيد الهيدروجين)',
+        'الشاش والضمادات',
+        'لاصق طبي وشرائط لاصقة',
+        'مقص وملاقط',
+        'قفازات طبية',
+        'ميزان حرارة',
+        'مسكنات ألم وخافضات حرارة (الباراسيتامول أو الإيبوبروفين)',
+        'كمادات باردة وساخنة',
+        'دفتر صغير وقلم',
+        'كتيب للإرشادات'
+      ];
+      const kit9 = ['شاش معقم', 'أشرطة لاصقة', 'ضمادات مرنة', 'قفازات', 'مقص طبي', 'رباط التثبيت', 'كمادات باردة فورية'];
+      function renderChecklist(elId, items, storageKey) {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        const el = document.getElementById(elId);
+        el.innerHTML = items.map((txt, i) => `
+          <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm hover:bg-slate-50 dark:hover:bg-slate-800">
+            <input type="checkbox" data-i="${i}" ${saved.includes(i) ? 'checked' : ''} class="w-5 h-5 accent-health-600 shrink-0" />
+            <span>${txt}</span>
+          </label>
+        `).join('');
+        el.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+          const checked = [...el.querySelectorAll('input:checked')].map(x => +x.dataset.i);
+          localStorage.setItem(storageKey, JSON.stringify(checked));
+        }));
+      }
+      renderChecklist('kit8List', kit8, 'med_kit8');
+      renderChecklist('kit9List', kit9, 'med_kit9');
+
+      /* ================= 8. صفوف ملاحظات تقرير الإسعافات الأولية ================= */
+      const obsBody = document.getElementById('obsTableBody');
+      function addObsRow() {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-1.5"><select class="w-full h-9 px-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+            <option>6 - منتبه بشكل كامل (يعرف الشهر)</option>
+            <option>5 - مرتبك / مشوش</option>
+            <option>4 - كلمات غير مناسبة</option>
+            <option>3 - يطلق أصواتاً</option>
+            <option>2 - يحدد موضع الألم</option>
+            <option>1 - يستجيب للألم دون تحديد الموضع</option>
+            <option>0 - لا توجد استجابة</option>
+          </select></td>
+          <td class="p-1.5"><select class="w-full h-9 px-2 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+            <option>يقظ</option><option>مصوت</option><option>متألم</option><option>لا يستجيب</option>
+          </select></td>
+          <td class="p-1.5"><input type="number" placeholder="نبضة/د" class="w-full h-9 px-2 rounded border border-slate-300 dark:border-slate-600 bg-transparent"/></td>
+          <td class="p-1.5"><input type="number" placeholder="نفس/د" class="w-full h-9 px-2 rounded border border-slate-300 dark:border-slate-600 bg-transparent"/></td>
+          <td class="p-1.5"><input type="time" class="w-full h-9 px-2 rounded border border-slate-300 dark:border-slate-600 bg-transparent"/></td>`;
+        obsBody.appendChild(tr);
+      }
+      addObsRow();
+      document.getElementById('addObsRowBtn').addEventListener('click', addObsRow);
+
+      /* ================= 9. تبويبات حالات الطوارئ (المحاضرة 9) ================= */
+      const emergencies = [
+        { name: 'النزيف والجروح', html: '<p><strong>الأنواع:</strong> خارجي بسيط (سطحي) بضمادة، وحاد (شرياني/وريدي) سريع وخطير يتطلب ضغطاً مباشراً وإسعافاً فورياً.</p><p class="mt-2"><strong>خطوات الإسعاف:</strong> الضغط المباشر على الجرح، استخدام شاش معقم، رفع العضو المصاب، طلب المساعدة إن استمر النزيف.</p>' },
+        { name: 'الحروق', html: '<p><strong>التصنيف:</strong> درجة أولى (احمرار وألم)، درجة ثانية (فقاعات جلدية)، درجة ثالثة (حرق عميق).</p><p class="mt-2"><strong>الإسعاف:</strong> تبريد بماء بارد لمدة 10-20 دقيقة، عدم استخدام الثلج مباشرة، تغطية بشاش غير لاصق، عدم ثقب الفقاعات.</p>' },
+        { name: 'الاختناق', html: '<p><strong>الأعراض:</strong> عدم القدرة على الكلام، السعال أو الصفير، تغير لون الوجه إلى الأزرق.</p><p class="mt-2"><strong>الإسعاف:</strong> تشجيع المصاب على السعال، وإذا استمر الاختناق تطبيق مناورة <strong>هيمليك (Heimlich)</strong>، وفي حالة فقدان الوعي البدء بـ <strong>CPR</strong>.</p>' },
+        { name: 'الإغماء وفقدان الوعي', html: '<p><strong>الإسعاف:</strong> وضع المصاب في وضعية الاستلقاء مع رفع الساقين، التحقق من التنفس، التأكد من عدم وجود إصابات في الرأس، التوجه للمساعدة الطبية إن استمرت الحالة.</p>' },
+        { name: 'النوبات والتشنجات', html: '<p><strong>خطوات الإسعاف:</strong> عدم تقييد حركة المريض، إبعاد الأجسام الحادة من محيطه، وضع وسادة تحت رأسه، وبعد انتهاء التشنج وضع المصاب في <strong>وضع الإفاقة الجانبي</strong>.</p>' }
+      ];
+      let emIdx = 0;
+      const emTabs = document.getElementById('emergencyTabs');
+      const emContent = document.getElementById('emergencyContent');
+      function renderEm() {
+        emTabs.innerHTML = emergencies.map((e, i) => `
+          <button type="button" data-i="${i}" class="touch-btn px-3.5 rounded-xl text-xs sm:text-sm font-bold transition ${i === emIdx ? 'bg-emergency-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-800 hover:bg-red-50'}">${e.name}</button>
+        `).join('');
+        emContent.innerHTML = emergencies[emIdx].html;
+        emTabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { emIdx = +b.dataset.i; renderEm(); }));
+      }
+      renderEm();
+
+      /* ================= 10. مترونوم CPR التفاعلي ================= */
+      let cprTimer = null;
+      let cprStep = 0;
+      let audioCtx = null;
+      const cprCountEl = document.getElementById('cprCount');
+      const cprPhaseEl = document.getElementById('cprPhase');
+      const cprCircle = document.getElementById('cprCircle');
+      const cprStatusText = document.getElementById('cprStatusText');
+      const cprToggleBtn = document.getElementById('cprToggleBtn');
+      const cprSoundToggle = document.getElementById('cprSoundToggle');
+
+      function beep(freq, dur) {
+        if (!cprSoundToggle.checked) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (err) {}
+      }
+      cprToggleBtn.addEventListener('click', () => {
+        if (cprTimer) {
+          clearInterval(cprTimer);
+          cprTimer = null;
+          cprToggleBtn.textContent = 'تشغيل المؤقت';
+          cprStatusText.textContent = 'تم إيقاف المؤقت.';
+          return;
+        }
+        cprStep = 0;
+        cprToggleBtn.textContent = 'إيقاف المؤقت';
+        const intervalMs = Math.round(60000 / 110); // 110 ضغطة/دقيقة
+        const tick = () => {
+          cprStep = (cprStep % 32) + 1;
+          cprCircle.classList.remove('cpr-beat');
+          void cprCircle.offsetWidth;
+          cprCircle.classList.add('cpr-beat');
+          if (cprStep <= 30) {
+            cprCountEl.textContent = cprStep;
+            cprPhaseEl.textContent = 'ضغطة';
+            cprCircle.classList.remove('bg-blue-600');
+            cprCircle.classList.add('bg-red-600');
+            cprStatusText.textContent = `ضغطة صدرية ${cprStep} من 30`;
+            beep(720, 0.05);
+          } else {
+            const b = cprStep - 30;
+            cprCountEl.textContent = b;
+            cprPhaseEl.textContent = 'نفس إنقاذ';
+            cprCircle.classList.remove('bg-red-600');
+            cprCircle.classList.add('bg-blue-600');
+            cprStatusText.textContent = `أعطِ نفس إنقاذ (${b} من 2)`;
+            beep(440, 0.14);
+          }
+        };
+        tick();
+        cprTimer = setInterval(tick, intervalMs);
+      });
+
+      /* ================= 11. محرك الرسم الحر (Overlay + السبورة المستقلة) ================= */
+      function setupCanvasBoard(canvasId, colorBtnsSelector, penBtnId, hlBtnId, eraserBtnId, sizeInputId, undoBtnId, clearBtnId, saveBtnId) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+        let color = '#1d4ed8';
+        let mode = 'pen'; // pen | highlighter | eraser
+        let history = [];
+
+        function resizeCanvas() {
+          const rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const prev = canvas.toDataURL();
+          canvas.width = rect.width;
+          canvas.height = rect.height;
+          if (history.length) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            img.src = prev;
+          }
+        }
+        function getPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+        }
+        function startDraw(e) {
+          e.preventDefault();
+          drawing = true;
+          history.push(canvas.toDataURL());
+          if (history.length > 15) history.shift();
+          const p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+        }
+        function moveDraw(e) {
+          if (!drawing) return;
+          e.preventDefault();
+          const p = getPos(e);
+          const size = +document.getElementById(sizeInputId).value;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (mode === 'eraser') {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineWidth = size * 3;
+            ctx.globalAlpha = 1;
+          } else if (mode === 'highlighter') {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size * 3.5;
+            ctx.globalAlpha = 0.25;
+          } else {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size;
+            ctx.globalAlpha = 1;
+          }
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+        function endDraw() { drawing = false; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+
+        canvas.addEventListener('pointerdown', startDraw);
+        canvas.addEventListener('pointermove', moveDraw);
+        window.addEventListener('pointerup', endDraw);
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        canvas.addEventListener('touchend', endDraw);
+
+        document.querySelectorAll(colorBtnsSelector).forEach(dot => {
+          dot.addEventListener('click', () => {
+            document.querySelectorAll(colorBtnsSelector).forEach(d => d.classList.remove('ring-2', 'ring-offset-2', 'ring-blue-500'));
+            dot.classList.add('ring-2', 'ring-offset-2', 'ring-blue-500');
+            color = dot.dataset.color;
+            if (mode === 'eraser') mode = 'pen';
+          });
+        });
+
+        const penBtn = document.getElementById(penBtnId);
+        const hlBtn = document.getElementById(hlBtnId);
+        const erBtn = document.getElementById(eraserBtnId);
+        const setModeUI = (m) => {
+          mode = m;
+          [penBtn, hlBtn, erBtn].forEach(b => {
+            b.className = 'px-3 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold';
+          });
+          const active = m === 'pen' ? penBtn : m === 'highlighter' ? hlBtn : erBtn;
+          active.className = 'px-3 h-9 rounded-xl bg-med-600 text-white text-xs font-bold';
+        };
+        penBtn.addEventListener('click', () => setModeUI('pen'));
+        hlBtn.addEventListener('click', () => setModeUI('highlighter'));
+        erBtn.addEventListener('click', () => setModeUI('eraser'));
+
+        document.getElementById(undoBtnId).addEventListener('click', () => {
+          if (!history.length) return;
+          const img = new Image();
+          img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
+          img.src = history.pop();
+        });
+        document.getElementById(clearBtnId).addEventListener('click', () => {
+          history.push(canvas.toDataURL());
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+        document.getElementById(saveBtnId).addEventListener('click', () => {
+          const link = document.createElement('a');
+          link.download = `whiteboard-${Date.now()}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        });
+        return { resizeCanvas };
+      }
+
+      const freeBoard = setupCanvasBoard('freeCanvas', '.fcolor-dot', 'fbPenBtn', 'fbHighlightBtn', 'fbEraserBtn', 'fbSizeInput', 'fbUndoBtn', 'fbClearBtn', 'fbSaveBtn');
+      const overlayBoard = setupCanvasBoard('overlayCanvas', '.color-dot', 'ovPenBtn', 'ovHighlightBtn', 'ovEraserBtn', 'ovSizeInput', 'ovUndoBtn', 'ovClearBtn', 'ovSaveBtn');
+      window.addEventListener('resize', () => { freeBoard.resizeCanvas(); overlayBoard.resizeCanvas(); });
+      window.addEventListener('load', () => { freeBoard.resizeCanvas(); });
+
+      const overlayCanvas = document.getElementById('overlayCanvas');
+      const overlayToolbar = document.getElementById('overlayToolbar');
+      const openOverlay = () => {
+        overlayCanvas.classList.remove('hidden');
+        overlayToolbar.classList.remove('hidden');
+        overlayBoard.resizeCanvas();
+      };
+      const closeOverlay = () => {
+        overlayCanvas.classList.add('hidden');
+        overlayToolbar.classList.add('hidden');
+      };
+      document.getElementById('toggleOverlayBtn').addEventListener('click', () => {
+        if (overlayCanvas.classList.contains('hidden')) openOverlay(); else closeOverlay();
+      });
+      document.getElementById('ovCloseBtn').addEventListener('click', closeOverlay);
+
+      /* ================= 12. البطاقات التعليمية (Flashcards) ================= */
+      const flashcards = [
+        { cat: 'مرافقة', q: 'ما هي المراحل الزمنية الثلاث للمرافقة الطبية الرياضية؟', a: '1) قبل ممارسة النشاط (تقييم أولي)، 2) أثناء الممارسة (متابعة الاستجابة للجهد)، 3) بعد الانتهاء (ملاحظة الحالة والإحالة عند الحاجة).' },
+        { cat: 'مرافقة', q: 'ما هي الأبعاد الأربعة للتقييم الشامل في المحاضرة الثالثة؟', a: 'البعد الصحي، البعد الوظيفي، البعد التشريحي، والبعد النفسي.' },
+        { cat: 'تقييم', q: 'ما الفرق بين CT Angiography و Coronary Angiography؟', a: 'CT Angiography يعطي صورة ثلاثية الأبعاد غير جراحية، بينما Coronary Angiography (القسطرة) يُجرى خلال النوبة أو بعدها لتحديد العلاج.' },
+        { cat: 'تقييم', q: 'ما الغرض من جهاز Isokinetic في تقييم العضلات؟', a: 'تقييم عضلات الفخذ وأوتار الركبة بمقاومة حركة متغيرة لمعرفة الاختلالات ونسبة الضعف.' },
+        { cat: 'تربية', q: 'ما الفرق الأساسي بين الرعاية الصحية والتربية الصحية؟', a: 'الرعاية الصحية تهتم بالخدمات والفحص والتدخل، بينما التربية الصحية تهتم بالتعليم والتوعية وتغيير السلوكيات.' },
+        { cat: 'إسعاف', q: 'ماذا يعني الحرف S في قاعدة DRSABCD؟', a: 'Send for help — طلب المساعدة الطبية والإسعاف فوراً مع معلومات دقيقة عن الحالة والموقع.' },
+        { cat: 'إسعاف', q: 'ماذا يدل اللون الأزرق للجلد عند فحص الوظائف الحيوية؟', a: 'يدل على نقص الأكسجين والاختناق.' },
+        { cat: 'إسعاف', q: 'ما هي نسبة الضغطات إلى أنفاس الإنقاذ في CPR للبالغين؟', a: '30 ضغطة صدرية + 2 نفس إنقاذ، بسرعة 100-120 ضغطة في الدقيقة.' }
+      ];
+      let fcFiltered = [...flashcards];
+      let fcIdx = 0;
+      const fcInner = document.getElementById('flashcardInner');
+      function renderFc() {
+        const cur = fcFiltered[fcIdx];
+        document.getElementById('fcCategory').textContent = cur.cat;
+        document.getElementById('fcQuestion').textContent = cur.q;
+        document.getElementById('fcAnswer').textContent = cur.a;
+        document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${fcFiltered.length}`;
+        fcInner.classList.remove('is-flipped');
+      }
+      fcInner.addEventListener('click', () => fcInner.classList.toggle('is-flipped'));
+      document.getElementById('fcNextBtn').addEventListener('click', () => { fcIdx = (fcIdx + 1) % fcFiltered.length; renderFc(); });
+      document.getElementById('fcPrevBtn').addEventListener('click', () => { fcIdx = (fcIdx - 1 + fcFiltered.length) % fcFiltered.length; renderFc(); });
+      document.getElementById('fcFilter').addEventListener('change', e => {
+        const val = e.target.value;
+        fcFiltered = val === 'all' ? [...flashcards] : flashcards.filter(c => c.cat === val);
+        fcIdx = 0;
+        renderFc();
+      });
+      renderFc();
+
+      /* ================= 13. الاختبار التفاعلي الشامل (20 سؤالاً) ================= */
+      const quizData = [
+        { q: '1. المرحلة التي يتم فيها إحالة الحالات التي تستدعي ذلك إلى مختصين طبيين هي:', opts: ['قبل الممارسة', 'أثناء الممارسة', 'بعد الانتهاء', 'أثناء الإحماء'], ans: 2, exp: 'بعد الانتهاء تُلاحظ الحالة الصحية وتُحال الحالات التي تستدعي ذلك لمختصين.' },
+        { q: '2. يشتمل التقييم الشامل للرياضي في المحاضرة 3 على نواحٍ:', opts: ['بدنية فقط', 'صحية ووظيفية وتشريحية ونفسية', 'مالية وإدارية', 'تغذوية فقط'], ans: 1, exp: 'الأبعاد الأربعة هي: صحية، وظيفية، تشريحية، نفسية.' },
+        { q: '3. يُعد اختبار قياس التنفس (Spirometry) مقياساً لـ:', opts: ['قوة العظام', 'مدى عمل الرئتين وسرعة الزفير', 'ضغط الدم', 'كثافة العضلات'], ans: 1, exp: 'يقيس كمية الهواء المستنشق والمخرج وسرعة خروجه.' },
+        { q: '4. ما الفحص الذي يعطي صورة ثلاثية الأبعاد لحجرات القلب والشرايين المغذية له؟', opts: ['CT Angiography', 'فحص الأسنان', 'ECG', 'قياس كثافة العظام'], ans: 0, exp: 'التصوير الطبقي المحوري للشريان التاجي يعطي صورة ثلاثية الأبعاد.' },
+        { q: '5. يعد الموت المبكر في التاريخ العائلي إشارة خطر إذا حدث قبل سن:', opts: ['30 سنة', '40 سنة', '50 سنة', '65 سنة'], ans: 2, exp: 'الموت أو العجز بسبب أمراض القلب لدى أقارب أقل من 50 سنة.' },
+        { q: '6. مدة مراقبة ضغط الدم بجهاز ABPM هي:', opts: ['ساعة واحدة', '6 ساعات', '12 ساعة', '24 ساعة'], ans: 3, exp: 'يُراقب ضغط الدم لمدة 24 ساعة خلال اليوم وأثناء الأنشطة.' },
+        { q: '7. الفحص الذي يستخدم الموجات فوق الصوتية أثناء ممارسة تمارين رياضية هو:', opts: ['تخطيط صدى القلب مع إجهاد', 'تصوير الصدر', 'تخطيط كهربائية القلب', 'تحليل الدم'], ans: 0, exp: 'Stress Echo يكشف حالة الحجرات والصمامات وقوة الضخ تحت الجهد.' },
+        { q: '8. يُقصد بنظام الالتقاط الحركي (Motion Capture) إجراء:', opts: ['تحاليل دم', 'اختبارات حركات حيوية', 'فحص أسنان', 'قسطرة قلبية'], ans: 1, exp: 'يُستخدم في تقييم العضلات وتحليل الحركات الحيوية.' },
+        { q: '9. الصحة حسب المحاضرة الخامسة تعني:', opts: ['خلو الجسد من المرض فقط', 'القوة العضلية فقط', 'السلامة البدنية والنفسية والاجتماعية', 'النجاح الرياضي فقط'], ans: 2, exp: 'مفهوم شامل يضم الجوانب البدنية والنفسية والاجتماعية.' },
+        { q: '10. مثال «توعية التلميذ بأهمية الإحماء» يندرج تحت:', opts: ['الرعاية الصحية', 'التربية الصحية', 'القسطرة القلبية', 'الإسعاف الجراحي'], ans: 1, exp: 'التربية الصحية تعتمد على التثقيف والتوجيه وتغيير السلوكيات.' },
+        { q: '11. في المحاضرة 8، من هو «المسعف»؟', opts: ['الطبيب الجراح فقط', 'الممرض فقط', 'أي شخص وجد نفسه مسؤولاً عن حياة مصاب واستخدم معرفته البسيطة', 'سائق الإسعاف فقط'], ans: 2, exp: 'المسعف الأول يمكن أن يكون أنا أو أنت أو أي شخص آخر.' },
+        { q: '12. الخطوة الأولى في قاعدة DRSABCD هي:', opts: ['Response', 'Danger', 'Airway', 'CPR'], ans: 1, exp: 'D – Danger: التحقق من الخطر وسلامة المكان أولاً.' },
+        { q: '13. في سلم درجة الوعي بتقرير الإسعافات، الدرجة (6) تعني:', opts: ['لا توجد استجابة', 'مشوش', 'منتبه بشكل كامل (يعرف الشهر)', 'يطلق أصواتاً'], ans: 2, exp: 'الدرجة 6 هي أعلى مستوى استجابة ووعي.' },
+        { q: '14. اللون الشاحب الباهت للجلد يدل على:', opts: ['التوتر الشرياني', 'النزيف ونقص الدم والجلطة', 'نقص الأكسجين والاختناق', 'اللياقة العالية'], ans: 1, exp: 'الشاحب = نزيف/نقص دم، الأحمر = توتر شرياني، الأزرق = نقص أكسجين.' },
+        { q: '15. الالتواءات (Sprains) هي إصابات تصيب:', opts: ['العظام', 'الأربطة', 'الأظافر', 'الرئتين'], ans: 1, exp: 'الالتواءات تصيب الأربطة بينما التمزقات (Strains) تصيب العضلات والأوتار.' },
+        { q: '16. التهاب الأوتار (Tendinitis) يُصنف ضمن الإصابات:', opts: ['الحادة', 'المزمنة', 'النفسية', 'الوراثية'], ans: 1, exp: 'ناتج عن الاستخدام الزائد والمفرط.' },
+        { q: '17. الحرف I في قاعدة R.I.C.E يرمز إلى:', opts: ['Ice (التبريد بالثلج)', 'Injury', 'Injection', 'Rest'], ans: 0, exp: 'Rest, Ice, Compression, Elevation.' },
+        { q: '18. عند إسعاف الحروق من الدرجة الثانية يُنصح بـ:', opts: ['ثقب الفقاعات', 'وضع الثلج مباشرة', 'تبريد بماء بارد 10-20 دقيقة دون ثقب الفقاعات', 'تركها دون غطاء'], ans: 2, exp: 'الماء البارد 10-20 دقيقة وشاش غير لاصق وعدم ثقب الفقاعات.' },
+        { q: '19. في حالة الاختناق المستمر مع بقاء المصاب واعياً نطبق:', opts: ['وضع الإفاقة', 'مناورة هيمليك (Heimlich)', 'الرفع فوق مستوى القلب', 'كمادات دافئة'], ans: 1, exp: 'مناورة هيمليك تُستخدم لطرد الجسم الغريب من مجرى التنفس.' },
+        { q: '20. الإجراء الأساسي عند الاشتباه بإصابة العمود الفقري هو:', opts: ['تحريك المصاب سريعاً', 'عدم تحريك المصاب إطلاقاً وتثبيت الرأس والرقبة', 'إعطاؤه ماءً', 'تدليك الظهر'], ans: 1, exp: 'يجب عدم التحريك إطلاقاً وانتظار الطاقم الطبي المؤهل.' }
+      ];
+      let score = 0;
+      let answered = {};
+      const quizContainer = document.getElementById('quizContainer');
+      const scoreBadge = document.getElementById('quizScoreBadge');
+
+      function renderQuiz() {
+        score = 0;
+        answered = {};
+        scoreBadge.textContent = `النتيجة: 0 / ${quizData.length}`;
+        quizContainer.innerHTML = quizData.map((item, qi) => `
+          <div class="chalk-card p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5" id="qbox-${qi}">
+            <p class="font-bold text-sm sm:text-base">${item.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.opts.map((opt, oi) => `
+                <button type="button" data-q="${qi}" data-o="${oi}" class="quiz-opt touch-btn text-right px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm hover:bg-med-50 dark:hover:bg-slate-800 transition">${opt}</button>
+              `).join('')}
+            </div>
+            <p class="quiz-exp hidden text-xs p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"></p>
+          </div>
+        `).join('');
+
+        quizContainer.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = +btn.dataset.q;
+            const oi = +btn.dataset.o;
+            if (answered[qi]) return;
+            answered[qi] = true;
+            const item = quizData[qi];
+            const box = document.getElementById(`qbox-${qi}`);
+            const expEl = box.querySelector('.quiz-exp');
+            box.querySelectorAll('.quiz-opt').forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === item.ans) b.classList.add('bg-health-600', 'text-white', 'border-health-600');
+              else if (idx === oi) b.classList.add('bg-emergency-600', 'text-white', 'border-emergency-600');
+            });
+            if (oi === item.ans) score++;
+            scoreBadge.textContent = `النتيجة: ${score} / ${quizData.length}`;
+            expEl.textContent = (oi === item.ans ? '✓ إجابة صحيحة: ' : '✗ إجابة خاطئة: ') + item.exp;
+            expEl.classList.remove('hidden');
+          });
+        });
+      }
+      document.getElementById('quizResetBtn').addEventListener('click', renderQuiz);
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
