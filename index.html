@@ -2982,7 +2982,10 @@ body:has(#view-community.is-active) .tg-fab{display:none}
         <label><input type="checkbox" id="sbRepOpen" style="display:inline;width:auto" checked> غير المعالَجة فقط</label>
         <div id="sbReports"></div></div>
       <div class="card sb-box" data-panel="news" hidden><h2>الإعلانات</h2>
-        <form id="sbNewsForm"><textarea name="body" rows="3" placeholder="نص الإعلان" required></textarea><button class="pill-btn">نشر</button></form>
+        <form id="sbNewsForm"><textarea name="body" rows="3" maxlength="4000" placeholder="نص الإعلان (اختياري مع صورة أو فيديو)"></textarea>
+          <label class="sb-drop">🖼️🎬 صورة (حتى 5 ميغا) أو فيديو MP4 / WebM (حتى 50 ميغا)<input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"></label>
+          <button class="pill-btn">نشر</button> <button type="reset" class="pill-btn">مسح</button>
+          <p id="sbNewsMsg" role="status"></p></form>
         <div id="sbNewsAdm"></div></div>
       <div class="card sb-box" data-panel="mods" hidden><h2>المقاييس</h2>
         <form id="sbModForm"><input name="name" placeholder="اسم المقياس الجديد" required><button class="pill-btn">إضافة</button></form>
@@ -3901,20 +3904,12 @@ body:has(#view-community.is-active) .tg-fab{display:none}
       const group = [me.study_year, me.study_group && 'الفوج ' + me.study_group].filter(Boolean).join(' • ');
       const last = lessons.find(l => String(l.id) === uxGet('sb_last_' + me.id));
       const page = last && +uxGet('pdfpage_' + last.id);
-      const news = $('sbNews').querySelector('.sb-text')?.textContent;
-      const done = doneList();
-      const bars = Object.keys(MODS).map(m => {
-        const all = lessons.filter(l => String(l.module) === m);
-        if (!all.length) return '';
-        const n = all.filter(l => done.includes(String(l.id))).length;
-        return `<div class="ux-mod"><span>${esc(MODS[m])}</span><small>${n} من ${all.length}</small><progress max="${all.length}" value="${n}"></progress></div>`;
-      }).join('');
+      const news = newsList[0];
       box.innerHTML = `<h2>مرحباً ${esc(name)} 👋</h2>${group ? `<p class="ux-dim">${esc(group)}</p>` : ''}
-        ${news ? `<div class="ux-panel"><b>📢 آخر إعلان</b><p>${esc(news)}</p></div>` : ''}
+        ${news ? `<div class="ux-panel"><b>📢 آخر إعلان</b><p class="sb-text">${esc(news.body)}</p>${newsMedia(news)}</div>` : ''}
         <div class="ux-panel"><b>📖 أكمل من حيث توقفت</b>${last
           ? `<p>${esc(last.title)}${page > 1 ? ` — الصفحة ${page}` : ''}</p><button type="button" class="pill-btn" data-resume="${last.id}">متابعة</button>`
-          : '<p class="ux-dim">افتح أي درس وسيظهر هنا.</p>'}</div>
-        <div class="ux-panel"><b>📊 تقدمك في المقاييس</b>${bars || '<p class="ux-dim">لا توجد دروس بعد.</p>'}</div>`;
+          : '<p class="ux-dim">افتح أي درس وسيظهر هنا.</p>'}</div>`;
     }
 
     document.addEventListener('click', e => { if (e.target.closest('[data-go-view="home"]')) dashboard(); });
@@ -3975,9 +3970,25 @@ body:has(#view-community.is-active) .tg-fab{display:none}
       setTimeout(drawBadge, 0);
     });
 
+    let newsList = [];
+    const newsUrls = {};
+    function newsMedia(n) {
+      const url = newsUrls[n.media_path];
+      if (!url) return '';
+      return /\.(mp4|webm)$/i.test(n.media_path)
+        ? `<video class="news-media" controls playsinline preload="metadata" src="${esc(url)}"></video>`
+        : `<a href="${esc(url)}" target="_blank" rel="noopener"><img class="news-media" src="${esc(url)}" alt="صورة الإعلان"></a>`;
+    }
+
     async function loadNews() {
       const data = role() ? (await db.from('announcements').select('*').order('created_at', { ascending: false })).data || [] : [];
-      const item = n => `<div class="sb-text">${esc(n.body)}</div><small>${new Date(n.created_at).toLocaleDateString('ar-DZ')}</small>`;
+      const paths = data.map(n => n.media_path).filter(Boolean);
+      if (paths.length) {
+        const signed = await db.storage.from('announcements').createSignedUrls(paths, 86400);
+        (signed.data || []).forEach(x => { if (x.signedUrl) newsUrls[x.path] = x.signedUrl; });
+      }
+      newsList = data;
+      const item = n => `<div class="sb-text">${esc(n.body)}</div>${newsMedia(n)}<small>${new Date(n.created_at).toLocaleDateString('ar-DZ')}</small>`;
       $('sbNews').innerHTML = data.map(n => `<div class="notif-item"><div class="notif-item-title">إعلان</div>${item(n)}</div>`).join('') || '<div class="notif-item">لا توجد إعلانات.</div>';
       latest = data.map(n => n.id);
       drawBadge();
@@ -4695,13 +4706,17 @@ body:has(#view-community.is-active) .tg-fab{display:none}
       let res;
       if (d.remove && await window.ask('حذف هذا الحساب نهائياً؟')) res = await db.rpc('delete_user', { target: d.remove });
       else if (d.mod && await window.ask('حذف هذا المقياس؟')) res = await db.from('modules').delete().eq('id', d.mod);
-      else if (d.news && await window.ask('حذف هذا الإعلان؟')) res = await db.from('announcements').delete().eq('id', d.news);
+      else if (d.news && await window.ask('حذف هذا الإعلان؟')) {
+        res = await db.from('announcements').delete().eq('id', d.news).select();
+        const path = res.data?.[0]?.media_path;
+        if (path) await db.storage.from('announcements').remove([path]);
+      }
       else return;
       if (res.error) alert(res.error.code === '23503' ? 'لا يمكن حذف مقياس فيه دروس أو أسئلة. احذفها أولاً.' : 'خطأ: ' + res.error.message);
       await refresh();
     });
 
-    [['sbModForm', 'modules'], ['sbNewsForm', 'announcements']].forEach(([id, table]) =>
+    [['sbModForm', 'modules']].forEach(([id, table]) =>
       $(id).addEventListener('submit', async e => {
         e.preventDefault();
         const row = Object.fromEntries(new FormData(e.target));
@@ -4711,6 +4726,36 @@ body:has(#view-community.is-active) .tg-fab{display:none}
         e.target.reset();
         await refresh();
       }));
+
+    const NEWS_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+    $('sbNewsForm').addEventListener('reset', () => $('sbNewsMsg').textContent = '');
+    $('sbNewsForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, file = f.elements.media.files[0], btn = e.submitter, msg = $('sbNewsMsg');
+      const video = !!file && file.type.startsWith('video/');
+      const body = f.elements.body.value.trim() || (file ? (video ? '🎬 فيديو' : '📷 صورة') : '');
+      if (!body) return alert('اكتب نص الإعلان أو أرفق صورة أو فيديو.');
+      if (file && !NEWS_TYPES[file.type]) return alert('الصيغة غير مدعومة. استعمل JPG أو PNG أو WebP أو GIF أو MP4 أو WebM.');
+      if (file && file.size > (video ? 50 : 5) * 1024 * 1024) return alert(video ? 'الفيديو أكبر من 50 ميغا.' : 'الصورة أكبر من 5 ميغا.');
+      btn.disabled = true;
+      msg.textContent = file ? 'جارٍ رفع الملف… لا تغلق الصفحة.' : '';
+      const row = { body };
+      let error;
+      if (file) {
+        row.media_path = `${me.id}/${Date.now()}.${NEWS_TYPES[file.type]}`;
+        ({ error } = await db.storage.from('announcements').upload(row.media_path, file, { contentType: file.type }));
+      }
+      if (!error) {
+        ({ error } = await db.from('announcements').insert(row));
+        if (error && row.media_path) await db.storage.from('announcements').remove([row.media_path]);
+      }
+      btn.disabled = false;
+      msg.textContent = '';
+      if (error) return alert('لم يُنشر الإعلان: ' + error.message + (file ? ' — تأكد من تشغيل ملف announcements-media.sql' : ''));
+      f.reset();
+      await loadNews();
+      msg.textContent = '✓ تم نشر الإعلان.';
+    });
 
     $('sbUsers').addEventListener('change', async e => {
       const row = e.target.closest('[data-user]');
@@ -5238,15 +5283,15 @@ a[href*="t.me"]{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 .ux-toasts{bottom:84px}
 }
 </style>
-<style>.hero-motto{margin:6px 0 10px;font-size:clamp(1.3rem,4vw,2rem);font-weight:800;color:#e6c77a}</style>
+<style>.news-media{display:block;max-width:100%;max-height:320px;margin:8px auto;border-radius:10px}
+.notif-dropdown{max-height:75vh;overflow-y:auto}
+.hero-motto{margin:6px 0 10px;font-size:clamp(1.3rem,4vw,2rem);font-weight:800;color:#e6c77a}</style>
 <style>
 #uxDash{margin-bottom:22px;color:var(--text)}
 #uxDash h2{margin:0}
 .ux-dim{color:var(--text-muted);margin:4px 0}
 .ux-panel{margin:12px 0;padding:16px;border-radius:16px;border:1px solid var(--border);background:var(--surface)}
 .ux-panel p{margin:8px 0}
-.ux-mod{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-top:12px}
-.ux-mod progress{width:100%;height:10px;accent-color:#c29b4b}
 </style>
 <div class="ux-net" role="status" hidden>📡 لا يوجد اتصال بالإنترنت</div>
 <script>
