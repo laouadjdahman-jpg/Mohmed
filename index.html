@@ -3893,7 +3893,6 @@ body:has(#view-community.is-active) .tg-fab{display:none}
             document.querySelector('[data-go-view="lessons"]').click();
             draw();
           }
-          if (e.target.closest('[data-tour]')) tour();
         });
       }
       box.hidden = !role();
@@ -3915,34 +3914,9 @@ body:has(#view-community.is-active) .tg-fab{display:none}
         <div class="ux-panel"><b>📖 أكمل من حيث توقفت</b>${last
           ? `<p>${esc(last.title)}${page > 1 ? ` — الصفحة ${page}` : ''}</p><button type="button" class="pill-btn" data-resume="${last.id}">متابعة</button>`
           : '<p class="ux-dim">افتح أي درس وسيظهر هنا.</p>'}</div>
-        <div class="ux-panel"><b>📊 تقدمك في المقاييس</b>${bars || '<p class="ux-dim">لا توجد دروس بعد.</p>'}</div>
-        <button type="button" class="pill-btn" data-tour>؟ جولة تعريفية</button>`;
+        <div class="ux-panel"><b>📊 تقدمك في المقاييس</b>${bars || '<p class="ux-dim">لا توجد دروس بعد.</p>'}</div>`;
     }
 
-    function tour() {
-      if (document.querySelector('.ux-tour')) return;
-      const steps = [
-        ['📚 الدروس', 'اختر المقياس ثم الدرس. تُحفظ آخر صفحة قرأتها على هذا الجهاز.'],
-        ['🧠 الاختبارات', 'راجع بالبطاقات ثم اختبر نفسك بالأسئلة.'],
-        ['💬 الدعم', 'إذا واجهتك مشكلة، أرسل بلاغاً من صفحة الدعم.']
-      ];
-      let i = 0;
-      const d = document.createElement('dialog');
-      d.className = 'ux-ask ux-tour';
-      d.innerHTML = '<b></b><p></p><form method="dialog"><button type="button" value="ok">التالي</button><button>تخطي</button></form>';
-      const next = d.querySelector('button');
-      const show = () => {
-        d.querySelector('b').textContent = `${steps[i][0]} (${i + 1}/${steps.length})`;
-        d.querySelector('p').textContent = steps[i][1];
-        next.textContent = i === steps.length - 1 ? 'ابدأ' : 'التالي';
-      };
-      next.onclick = () => { if (++i < steps.length) show(); else d.close(); };
-      const key = 'sb_tour_' + me.id;
-      d.onclose = () => { uxSet(key, '1'); d.remove(); };
-      document.body.append(d);
-      show();
-      d.showModal();
-    }
     document.addEventListener('click', e => { if (e.target.closest('[data-go-view="home"]')) dashboard(); });
 
     async function refresh() {
@@ -3972,7 +3946,6 @@ body:has(#view-community.is-active) .tg-fab{display:none}
       await loadMessages();
       await loadStudents();
       dashboard();
-      if (role() === 'student' && !uxGet('sb_tour_' + me.id)) tour();
     }
 
     const delBtn = (attr, id) => `<button type="button" class="pill-btn" ${attr}="${id}">حذف</button>`;
@@ -4456,9 +4429,7 @@ body:has(#view-community.is-active) .tg-fab{display:none}
     });
 
     async function loadUsers() {
-      users = [];
-      $('sbUsers').innerHTML = $('sbStats').textContent = '';
-      if (role() !== 'admin') return;
+      if (role() !== 'admin') { users = []; $('sbUsers').innerHTML = $('sbStats').textContent = ''; return; }
       const { data, error } = await db.from('profiles').select('*').order('created_at', { ascending: false });
       if (error) { $('sbUsers').textContent = error.message; return; }
       users = data;
@@ -4466,6 +4437,14 @@ body:has(#view-community.is-active) .tg-fab{display:none}
       drawMods();
       drawOrg();
     }
+
+    // تحديث الحسابات عند فتح لوحة الأدمن أو تبويباتها، حتى يظهر المسجلون الجدد
+    $('admNav').addEventListener('click', loadUsers);
+    $('sbTabs').addEventListener('click', e => { if (['home', 'users', 'org'].includes(e.target.dataset.tab)) loadUsers(); });
+    setInterval(() => {
+      const panel = $('view-admin').querySelector('[data-panel="users"]');
+      if (role() === 'admin' && !document.hidden && $('view-admin').classList.contains('is-active') && !panel.hidden && !panel.contains(document.activeElement)) loadUsers();
+    }, 30000);
 
     let shownUsers = [];
     function drawUsers() {
